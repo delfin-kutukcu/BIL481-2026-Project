@@ -50,13 +50,13 @@
 | 0.6 | 29/11/2026 | First page (version), 2 (AT-4 retest row), 3 (AT-4 row), 4.4 (retest of step 2, note R-1), 5 (AT-4 retest row), 6 (I-AT4-1), 8 (AT-4 retest files) | Retest of AT-4 step 2 on commit `7c25e4f` after the fix of I-AT4-1 (PR #22); the version on the first page now matches this table | Işıkalp Karakaş |
 | 0.7 | 29/11/2026 | First page (version), Task Matrix (4.2), 2 (AT-2, `npm test`), 3 (AT-2 row), 4.2, 5 (AT-2 laps), 6 (SCR-I1 fixed), 8 (AT-2 files, `npm test`) | Results of the real-time AT-2 run on commit `da69d63`; run by Nildeniz Efe in place of Nadide Zeynep Dedeoğlu | Nildeniz Efe |
 | 0.8 | 29/11/2026 | First page (version), 7 | Analysis written: overall result, what works, open issues, demo risks, and the P5 plan | Çınar Aktaş |
-| 1.0 | 29/11/2026 | First page (version), 7 | Final version for PA3: template sentence of Section 7 removed, AT-1 latency range in the analysis matches Section 5 | Çınar Aktaş, Nildeniz Efe |
+| 1.0 | 29/11/2026 | First page (version), 7 | Final version for PA3: template sentence of Section 7 removed, AT-1 latency range in the analysis matches Section 5; instructions of the report template and the empty example row of Section 6 removed; Section 1 states that local builds were tested | Çınar Aktaş, Nildeniz Efe |
 
 ---
 
 ## 1. Introduction
 
-This report gives the results of the four acceptance tests AT-1 to AT-4 defined in [Acceptance-Tests-and-Criteria.md](Acceptance-Tests-and-Criteria.md). The tests were run on the demo build (`main` branch). For each test, every step is recorded as Pass or Fail with its evidence. A step that does not work is reported as Fail, with its cause and a plan to fix it; failed steps are not hidden.
+This report gives the results of the four acceptance tests AT-1 to AT-4 defined in [Acceptance-Tests-and-Criteria.md](Acceptance-Tests-and-Criteria.md). The tests were run on local builds of the `main` branch, as described in the Deployment Plan (Section 2 gives the commit and machine of each test). For each test, every step is recorded as Pass or Fail with its evidence. A step that does not work is reported as Fail, with its cause and a plan to fix it; failed steps are not hidden.
 
 ## 2. Test Environment
 
@@ -92,7 +92,7 @@ A test is Pass only if all of its steps pass.
 
 ## 4. Detailed Results
 
-How to fill: write what you saw in *Observed result*, then `Pass` or `Fail`, and name the evidence file (for example `evidence/at3-step3.png`). If a step fails, add a row to Section 6 and write its ID in *Issue*. The full steps, test data, and SQL checks are in the Acceptance Tests document (Section 4 and Appendix B).
+The full steps, test data, and SQL checks of each test are in the Acceptance Tests document (Section 4 and Appendix B).
 
 
 ### 4.1 AT-1: Interact in Library
@@ -204,7 +204,7 @@ How to fill: write what you saw in *Observed result*, then `Pass` or `Fail`, and
 
 ## 5. Timing Results
 
-Method and tables are in Appendix C of the Acceptance Tests document. Copy the results here.
+The timing method is described in Appendix C of the Acceptance Tests document.
 
 **AT-1 timing samples** (limit: 200 ms for every sample, AC-1.9)
 
@@ -238,11 +238,10 @@ Method and tables are in Appendix C of the Acceptance Tests document. Copy the r
 
 ## 6. Issues Found
 
-Every Fail in Section 4 gets one row. Write failures honestly; a clear cause and fix plan is better than a hidden failure.
+Every step that failed, and every smaller issue found during the tests, is listed here with its cause and a proposed solution.
 
 | ID | Test / step | Severity (QA Plan labels) | What happened | Cause | Proposed solution | GitHub Issue |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| I-1 | | | | | | |
 | I-AT4-1 | AT-4 / 2 | `severity: low` | The result of a session under 15 active minutes shows "+0 pts" without the note that at least 15 active minutes are needed | The note is not implemented in `client/src/components/StudyTimerPanel.tsx`; the server result is correct (0 points, balances unchanged, session saved) | Show "At least 15 active minutes are needed to earn points." when `earnedPoints` is 0 and `activeDurationSec` is below 900, then repeat AT-4 step 2 | Not opened: Issues are turned off in the repository, so the defect is tracked in this report. Fixed in PR #22 (`7c25e4f`); AT-4 step 2 retested with Pass on 29/11/2026 (note R-1 of Section 4.4) |
 | AT3-I2 | AT-3 / 1 | Minor | Every furniture card shows the same chair icon and every clothing card the same shirt icon | One icon per item type in `StorePage.tsx` | One image or icon per item | To be opened |
 | AT3-I3 | AT-3 (browser check) | Minor | The browser console shows `404 Not Found` for `/favicon.ico` | No favicon in `client/` | Add a favicon to `client/public/` and link it in `client/index.html` | To be opened |

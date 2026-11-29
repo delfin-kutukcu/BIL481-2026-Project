@@ -88,4 +88,4 @@ Stored row of the short session (Appendix B.3 query): study_sessions row for ate
 
 | ID | Severity (QA Plan) | Where | Description | Proposed solution | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| SCR-I1 | Minor | Client, study timer (`StudyTimerPanel.tsx`) | After Start without a seat, the message "Please take a seat in the library first." stays visible after the user takes a seat (`at2-step02-idle.png`). It disappears only at the next timer action. AC-2.1 and AC-2.2 still pass. | Clear the error when the user's seat in `room:state` changes from empty to a seat. | Reported to the owner of the timer (Z-1) |
+| SCR-I1 | Minor | Client, study timer (`StudyTimerPanel.tsx`) | After Start without a seat, the message "Please take a seat in the library first." stays visible after the user takes a seat (`at2-step02-idle.png`). It disappears only at the next timer action. AC-2.1 and AC-2.2 still pass. | Clear the error when the user's seat in `room:state` changes from empty to a seat. | Fixed by the owner of the timer in PR #21 (`8895433`); checked in the AT-2 run (Test Results Report, Section 4.2, step 2) |
