@@ -23,3 +23,22 @@ SELECT username, points, lifetime_points FROM users WHERE username = 'atest_scho
  username      | points | lifetime_points
 ---------------+--------+-----------------
  atest_scholar |     25 |             225
+
+== Retest of step 2 on commit 7c25e4f (after PR #22), 20:00:12: all sessions of the account (session 30 is the retest)
+SELECT s.session_id, s.active_duration_sec, s.paused_count, s.points_earned, s.finished_at
+FROM study_sessions s JOIN users u ON u.user_id = s.user_id
+WHERE u.username = 'atest_scholar' ORDER BY s.session_id;
+ session_id | active_duration_sec | paused_count | points_earned
+------------+---------------------+--------------+---------------
+         27 |                1835 |            0 |           150
+         28 |                 870 |            0 |             0
+         29 |                 930 |            0 |            75
+         30 |                 870 |            0 |             0
+(4 rows; the finished_at column is outside the saved screenshot)
+
+== Retest of step 2, 20:00:49: balances after the retest session (unchanged)
+SELECT username, points, lifetime_points FROM users WHERE username = 'atest_scholar';
+ username      | points | lifetime_points
+---------------+--------+-----------------
+ atest_scholar |     25 |             225
+Screenshots: at4-retest-sql-sessions.jpg, at4-retest-sql-users.jpg
