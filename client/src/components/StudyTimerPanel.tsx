@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { useSocket } from '../SocketContext';
+import { resultNote } from '../timer/resultNote';
 
 export type TimerStateName = 'IDLE' | 'RUNNING' | 'PAUSED';
 
@@ -191,6 +192,7 @@ export function StudyTimerPanel() {
             Active time: {formatDuration(lastResult.activeDurationSec)} · +{lastResult.earnedPoints} pts
             {lastResult.tierUnlocked ? ` · Tier ${lastResult.newTier} unlocked!` : ''}
           </span>
+          {resultNote(lastResult) && <span className="muted">{resultNote(lastResult)}</span>}
         </div>
       )}
     </aside>
