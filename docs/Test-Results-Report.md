@@ -32,6 +32,7 @@
 | 4.1 AT-1 Interact in Library | Delfin Kütükcü | Step results, evidence, issues of AT-1 |
 | 4.2 AT-2 Manage Study Timer | Nadide Zeynep Dedeoğlu | Step results, evidence, issues of AT-2 |
 | 4.3 AT-3 Buy Items in Virtual Store | Nildeniz Efe | Step results, evidence (screenshots, browser check), issues of AT-3; screenshots of AT-1, AT-2, AT-4 key steps |
+| 2. Test Environment (table per test), 8. Logs and Outputs (file references, `npm test`, deployment log) | Nildeniz Efe | Filled in from the test sections and the evidence files |
 | 4.4 AT-4 Calculate Points & Unlock Tiers | Işıkalp Karakaş | Step results, evidence, issues of AT-4 |
 | 5. Timing Results | Delfin Kütükcü, Nadide Zeynep Dedeoğlu, Işıkalp Karakaş | Timing samples (AT-1) and lap times (AT-2, AT-4) |
 | 6. Issues Found | Çınar Aktaş | Collected issues with cause and proposed solution |
@@ -45,6 +46,7 @@
 | 0.1 | 29/11/2026 | Initial Document | Report structure with the steps of AT-1 to AT-4 from the Acceptance Tests and Criteria document | Çınar Aktaş |
 | 0.2 | 29/11/2026 | 3 (AT-4 row), 4.4, 5 (AT-4 rows), 6 (I-AT4-1), 8 (AT-4 files) | Results of the AT-4 run on commit `6a634ad`, with evidence, active times, the issue found, and the AT-4 logs | Işıkalp Karakaş |
 | 0.3 | 29/11/2026 | 3 (AT-3 row), 4.3, 6 (AT3-I2, AT3-I3, SCR-I1), 8 (AT-3 and screenshot files) | Results of the AT-3 run on commit `a229f05`, with evidence and the issues found | Nildeniz Efe |
+| 0.4 | 29/11/2026 | 2, 8 | Test environment of each test; Section 8 points to the existing evidence files, `npm test` output and deployment log added | Nildeniz Efe |
 
 ---
 
@@ -54,14 +56,23 @@ This report gives the results of the four acceptance tests AT-1 to AT-4 defined 
 
 ## 2. Test Environment
 
+The four tests were run by different testers on local builds of `main` (Deployment Plan, Section 2). Each test section gives the details; the common settings are:
+
 | Item | Value |
 | :--- | :--- |
-| Tested commit (hash of `main`) | TODO |
-| Date and time of the test run | TODO |
-| Server | Node.js TODO, started with `npm start` (see [Deployment Plan](Deployment-Plan.md)) |
-| Database | PostgreSQL TODO, created with `npm run db:init` and `npm run db:seed` (8 store items) |
-| Browser | Google Chrome TODO, desktop screen of at least 1280 px |
-| Unit and integration tests | `npm test` on the tested commit (output in Section 8) |
+| Code | `main`; the tested commit of each test is in the table below |
+| Server | Node.js, started with `npm start` or `npm run dev` (see [Deployment Plan](Deployment-Plan.md), Section 2.3) |
+| Database | PostgreSQL, created with `npm run db:init` and `npm run db:seed` (8 store items), or `npm run db:reset` |
+| Browser | Google Chrome, desktop window of at least 1280 px |
+| Unit and integration tests | `npm test` in `server/` and `client/` (output in Section 8) |
+
+| Test | Tested commit | Date | Machine and versions | Client |
+| :--- | :--- | :--- | :--- | :--- |
+| AT-1 | recorded by the tester in Section 4.1 | | | |
+| AT-2 | recorded by the tester in Section 4.2 | | | |
+| AT-3 | `a229f05` (repeated on `e791e67`) | 29/11/2026 | Linux x86_64, Node.js 22, PostgreSQL 16, Chrome 153 | built, served by the server at `http://localhost:3000` |
+| AT-4 | `6a634ad` (server built from `6ecc22d`, same `server/` code) | 29/11/2026, 16:05 to 17:30 | macOS, Chrome, DBeaver for SQL | Vite (`npm run dev`) |
+| `npm test` | `2e0034e` | 29/11/2026 | Linux x86_64, Node.js 22, PostgreSQL 16 | 192 server tests and 17 client tests passed (Section 8) |
 
 ## 3. Summary of Results
 
@@ -213,11 +224,11 @@ Every Fail in Section 4 gets one row. Write failures honestly; a clear cause and
 
 | Item | File | Notes |
 | :--- | :--- | :--- |
-| `npm test` output of the tested commit | `evidence/npm-test.txt` | number of tests passed and failed |
-| Server log of the test period | `evidence/server.log` | |
-| SQL outputs (Appendix B.3 queries) | `evidence/sql-at3.txt`, `evidence/sql-at4.txt` | |
-| Screenshots | `evidence/at<N>-step<M>.png` | one per important step |
-| WebSocket frames (AT-1, AT-2) | `evidence/ws-at1.png`, `evidence/ws-at2.png` | |
+| `npm test` output | `evidence/npm-test.txt` | commit `2e0034e`: 19 server suites (192 tests) and 3 client files (17 tests), 0 failures |
+| Deployment log | `evidence/deployment-log.txt` | reference deployment from a clean clone (Deployment Plan, Section 8) |
+| SQL outputs (Appendix B.3 queries) | `test-results/at3/evidence/at3-run.log` (AT-3), `evidence/sql-at4.txt` (AT-4) | |
+| Screenshots | `test-results/at3/evidence/` (AT-3), `evidence/at4-*.jpg` (AT-4), `test-results/screenshots/` (key steps of AT-1, AT-2, AT-4) | |
+| WebSocket frames and timing samples (AT-1, AT-2) | added by the testers of AT-1 and AT-2 | |
 | AT-4 SQL outputs | `evidence/sql-at4.txt` | steps 4 and 6, with the screenshots `at4-step4-users.jpg`, `at4-step4-sessions.jpg`, `at4-step6-sql.png` |
 | AT-4 server log | `evidence/server-at4.log` | server log of the test day; the AT-4 account is user 32 |
 | AT-4 screenshots | `evidence/at4-step0-start.jpg` to `evidence/at4-step7-npm-test.jpg` | one or two per step |

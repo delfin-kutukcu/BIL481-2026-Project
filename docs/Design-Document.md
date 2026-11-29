@@ -1,6 +1,6 @@
 # Design Document
 
-**Version 1.3 · 21/11/2026**
+**Version 1.4 · 29/11/2026**
 
 ## Table of Contents
 1. [Task Matrix](#task-matrix-design-document)
@@ -40,6 +40,7 @@
 | 1.1 | 18/11/2026 | Section 3.2 | UC2 state diagram clarified: only automatic pauses increase pausedCount (FR-7) | Işıkalp Karakaş |
 | 1.2 | 19/11/2026 | Sections 3.1, 3.2 | UC1 and UC2 sequence diagrams added | Işıkalp Karakaş |
 | 1.3 | 21/11/2026 | Sections 2.3, 3.3 | UC3 class diagram and store interfaces updated to the implemented code: store repository, asynchronous `listItems()` and `buyItem()`, new `listInventory()` and `Inventory.getItems()`, numeric ids, `canPurchase()` result | Işıkalp Karakaş |
+| 1.4 | 29/11/2026 | Sections 2.1, 2.2, 2.3 | Status of the modules updated to the implementation on `main` for PA3 traceability: store, library, chat, timer, REST and Socket.io layer, database, authentication, server entry point, and client are implemented | Nildeniz Efe |
 
 ## 1. System Overview
 
@@ -71,8 +72,9 @@ The repository is organized by area, so each folder shows who maintains what. Th
 ```text
 BIL481-2026-Project/
 ├── server/                          # Node.js + TypeScript backend
-│   ├── package.json, tsconfig.json, jest.config.js
+│   ├── package.json, tsconfig.json, tsconfig.build.json, jest.config.js
 │   ├── src/
+│   │   ├── app.ts, index.ts         # server entry point: REST + Socket.io + client build on one port [implemented]
 │   │   ├── models/                  # User.ts, StudySession.ts                  [implemented]
 │   │   ├── points/                  # Strategy Pattern (UC4)                    [implemented]
 │   │   │   ├── PointCalculationStrategy.ts   # strategy interface
@@ -81,21 +83,21 @@ BIL481-2026-Project/
 │   │   │   ├── PointService.ts               # context
 │   │   │   ├── TierPolicy.ts                 # lifetime points -> tier (FR-9)
 │   │   │   └── PointResult.ts
-│   │   ├── store/                   # Factory Pattern (UC3): StoreItem, ItemFactory, StoreService   [planned]
-│   │   ├── library/                 # Observer Pattern (UC1): LibraryRoom, seats, chat              [planned]
-│   │   ├── timer/                   # State Pattern (UC2): StudyTimer, Idle/Running/PausedState     [planned]
-│   │   ├── routes/ and sockets/     # REST endpoints and Socket.io handlers                         [planned]
-│   │   └── db/                      # PostgreSQL schema and repositories                            [planned]
+│   │   ├── store/                   # Factory Pattern (UC3): StoreItem, ItemFactory, StoreService   [implemented]
+│   │   ├── library/                 # Observer Pattern (UC1): LibraryRoom, seats, chat              [implemented]
+│   │   ├── timer/                   # State Pattern (UC2): StudyTimer, Idle/Running/PausedState     [implemented]
+│   │   ├── routes/ and sockets/     # REST endpoints and Socket.io handlers (auth, store, library, chat, timer) [implemented]
+│   │   └── db/                      # PostgreSQL schema and repositories                            [implemented]
 │   └── tests/
-│       └── points/points.test.ts    # 18 Jest unit tests for FR-8 and FR-9      [implemented]
-├── client/                          # React web application                     [planned]
-│   └── src/                         # pages (Library, Store, Apartment, Dashboard), components, hooks, services
+│       └── auth/, db/, library/, points/, routes/, store/, timer/, app.test.ts   # Jest tests [implemented]
+├── client/                          # React web application (Vite)              [implemented for the four use cases]
+│   └── src/                         # pages (Login, Library, Store), components (SeatGrid, ChatPanel, StudyTimerPanel, TopBar), auth, chat, library, store; Apartment and Dashboard: Sprint 2
 └── docs/                            # Project documents, UML diagrams, wireframes (docs/images/)
 ```
 
 The server follows a **layered architecture**: routes and socket handlers (presentation) call services (business logic), and services call repositories (data access) that talk to PostgreSQL. The business classes of the four use cases do not depend on the database or on Socket.io, so they can be unit tested on their own.
 
-*Current status:* the points and tier module (Use Case 4) with its models and tests is already implemented in `server/`. The store, library, and timer modules, the REST and WebSocket layer, the database, and the client follow the interfaces defined in this document.
+*Current status (29/11/2026):* the modules of the four use cases (points and tiers, store, library and chat, study timer), the REST and WebSocket layer, the database, authentication, and the client screens Login, Library, and Store are implemented and tested on `main`. The apartment, dashboard, leaderboard, and weekly report (FR-11 to FR-14) are planned for Sprint 2.
 
 ### 2.2 Key Implementations
 
@@ -103,11 +105,11 @@ The server follows a **layered architecture**: routes and socket handlers (prese
 | :--- | :--- | :--- | :--- | :--- |
 | Points and tiers | Converts a finished session into points and derives the tier from lifetime points. | FR-8, FR-9 | Strategy (UC4) | Implemented, tested |
 | Models | `User` (points, lifetime points, tier) and `StudySession` (active duration, paused count, points earned). | FR-8, FR-9, FR-16 | - | Implemented |
-| Study timer | Controls the lifecycle Idle, Running, Paused. The server keeps the authoritative timer state; the client sends the controls and an automatic pause when the browser tab is hidden. | FR-6, FR-7, FR-15 | State (UC2) | Planned |
-| Library and presence | Keeps the list of users and seats in the shared library and pushes every change (join, leave, sit, chat, status) to all connected clients. | FR-3, FR-4, FR-5 | Observer (UC1) | Planned |
-| Store and inventory | Lists items, checks tier and points, deducts the cost, and adds the item to the inventory in one database transaction. | FR-10, FR-9 | Factory (UC3) | Planned |
-| Session history, apartment layout, dashboard | Store finished sessions, save the apartment layout, produce weekly chart, leaderboard, and habit report with an optional Gemini insight. | FR-16, FR-11, FR-12, FR-13, FR-14 | - | Planned |
-| Authentication | Registration, login, logout, salted password hashes, authenticated WebSocket connections. | FR-1, NFR-3 | - | Planned |
+| Study timer | Controls the lifecycle Idle, Running, Paused. The server keeps the authoritative timer state; the client sends the controls and an automatic pause when the browser tab is hidden. | FR-6, FR-7, FR-15 | State (UC2) | Implemented, tested (FR-15 reconnection: Sprint 2) |
+| Library and presence | Keeps the list of users and seats in the shared library and pushes every change (join, leave, sit, chat, status) to all connected clients. | FR-3, FR-4, FR-5 | Observer (UC1) | Implemented, tested |
+| Store and inventory | Lists items, checks tier and points, deducts the cost, and adds the item to the inventory in one database transaction. | FR-10, FR-9 | Factory (UC3) | Implemented, tested |
+| Session history, apartment layout, dashboard | Store finished sessions, save the apartment layout, produce weekly chart, leaderboard, and habit report with an optional Gemini insight. | FR-16, FR-11, FR-12, FR-13, FR-14 | - | Partly: saving finished sessions (FR-16) implemented; history view, apartment, dashboard, leaderboard, report (FR-11 to FR-14) planned for Sprint 2 |
+| Authentication | Registration, login, logout, salted password hashes, authenticated WebSocket connections. | FR-1, NFR-3 | - | Implemented, tested |
 
 **Core business logic**
 
@@ -170,7 +172,7 @@ interface StoreRepository {             // implementation: PgStoreRepository (Po
   inTransaction<T>(work: (tx: PurchaseTransaction) => Promise<T>): Promise<T>;
 }
 
-// ---- Planned: follows the UML diagrams in Section 3 ----
+// ---- UC2 and UC1: designed as in the UML diagrams of Section 3, implemented in server/src/timer and server/src/library (see the source for the exact signatures) ----
 // UC2 - State
 interface TimerState { start(t: StudyTimer): void; pause(t: StudyTimer): void; resume(t: StudyTimer): void; finish(t: StudyTimer): void; }
 class StudyTimer {

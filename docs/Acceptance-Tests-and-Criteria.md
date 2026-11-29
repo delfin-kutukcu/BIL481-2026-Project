@@ -2,7 +2,7 @@
 
 **BIL 481 Software Engineering - Project Assignment 3 (Fall 2026)**  
 **Group:** DINC  
-**Version 0.3 · 29/11/2026**
+**Version 0.4 · 29/11/2026**
 
 ## Contributors
 - Işıkalp Karakaş
@@ -34,7 +34,7 @@
 | 6. Requirements Verified Outside the Acceptance Tests | Işıkalp Karakaş | Out-of-scope parts and where they are verified |
 | Appendices A to C | Işıkalp Karakaş | Traceability matrix, test data and SQL checks, result template |
 | Review and integration | Delfin Kütükçü | Review of the document against Requirements and Design Document 3.1; UC1 server implementation (LibraryRoom, library socket events) that AT-1 verifies (PR #11) |
-| Appendix A: UC3 traceability; review of AT-3 | Nildeniz Efe | Updated the FR-9, FR-10, and NFR-3 rows to the implemented store, REST endpoints, and purchase transaction; checked AT-3 (Section 4.3, Appendix B.2, B.3, B.5) against the implementation by running it (results in `docs/test-results/AT-3-Store.md`) |
+| Appendix A: traceability; review of AT-3 | Nildeniz Efe | Updated the implementation column of Appendix A to the code on `main` (all rows); checked AT-3 (Section 4.3, Appendix B.2, B.3, B.5) against the implementation by running it (results in `docs/test-results/AT-3-Store.md`) |
 
 ## Change Record
 
@@ -43,6 +43,7 @@
 | 0.1 | 21/11/2026 | Initial Document | First draft of the acceptance criteria and the four acceptance tests (Sprint 1, task 20) | Işıkalp Karakaş |
 | 0.2 | 28/11/2026 | Contributors, Task Matrix | Added the review and integration contribution | Delfin Kütükçü |
 | 0.3 | 29/11/2026 | Appendix A, Contributors, Task Matrix | UC3 rows of the traceability matrix (FR-9, FR-10, NFR-3) updated to the implementation on `main`, with links to the AT-3 results | Nildeniz Efe |
+| 0.4 | 29/11/2026 | Appendix A | Rows FR-3 to FR-7, FR-16, NFR-1, NFR-2, NFR-8 updated from "Planned" to the implementation on `main` | Nildeniz Efe |
 
 ---
 
@@ -378,23 +379,23 @@ P5 is the Testing and Stabilization phase of the Project Plan (06/12/2026 to 16/
 
 ## Appendix A: Traceability Matrix
 
-Requirement → design element → implementation → acceptance criteria → acceptance test → other tests. The implementation column shows the state on 21/11/2026; the UC3 rows (FR-9, FR-10) and the store and authentication parts of NFR-3 show the state on 29/11/2026. Task numbers refer to the Sprint 1 plan. Code paths are under `server/src/`, and the test files under `server/tests/`.
+Requirement → design element → implementation → acceptance criteria → acceptance test → other tests. The implementation column shows the state of `main` on 29/11/2026. Task numbers refer to the Sprint 1 plan. Code paths without a folder are under `server/src/`, test files without a folder under `server/tests/`; client paths start with `client/src/`. The results of the acceptance tests are in the Test Results Report.
 
 | Requirement | Design element (Design Document) | Implementation | Acceptance criteria | Acceptance test | Other tests |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| FR-3 | 3.1: `LibraryRoom`, `RoomObserver`, `room:state` | Planned: tasks 5, 7, 8, 10, 16 | AC-1.1, AC-1.2, AC-1.8 | AT-1 | TC-02 |
-| FR-4 | 3.1: `seat:take` | Planned: tasks 5, 10 | AC-1.3, AC-1.4 | AT-1 | TC-02 |
-| FR-5 | 3.1: `receiveMessage()`, `chat:message`, `chat:emoji`, `chat:new` | Planned: task 14 | AC-1.5, AC-1.6, AC-1.7 | AT-1 | TC-07 |
-| FR-6 | 3.2: `StudyTimer`, `IdleState`, `RunningState`, `PausedState`, `getActiveDuration()` | Planned: task 13 | AC-2.1, AC-2.2, AC-2.3, AC-2.6, AC-2.8 | AT-2 | TC-03, TC-04 |
-| FR-7 | 3.2: `timer:autoPause`, `pausedCount` | Planned: tasks 12, 13. Implemented: `study_sessions.paused_count` (task 4) | AC-2.4, AC-2.5, AC-2.6, AC-2.7 | AT-2 | TC-03 |
+| FR-3 | 3.1: `LibraryRoom`, `RoomObserver`, `room:state` | Implemented: `library/LibraryRoom.ts`, `RoomObserver.ts`, `UserClient.ts` (the observer that sends `room:state`), `sockets/libraryHandlers.ts` (`library:join`, `library:leave`; leaving on disconnect); seat grid and statuses in `client/src/components/SeatGrid.tsx`, `client/src/library/useLibraryRoom.ts`, `client/src/pages/LibraryPage.tsx` | AC-1.1, AC-1.2, AC-1.8 | AT-1 | TC-02; `library/libraryRoom.test.ts`, `library/librarySockets.test.ts`, `client/src/library/layout.test.ts` |
+| FR-4 | 3.1: `seat:take` | Implemented: `LibraryRoom.takeSeat()` and `seat:take` with the answer `SEAT_OCCUPIED` in `sockets/libraryHandlers.ts`; only empty seats can be clicked in `SeatGrid.tsx` | AC-1.3, AC-1.4 | AT-1 | TC-02; `library/libraryRoom.test.ts`, `library/librarySockets.test.ts` |
+| FR-5 | 3.1: `receiveMessage()`, `chat:message`, `chat:emoji`, `chat:new` | Implemented: `LibraryRoom.receiveMessage()`, `sockets/chatHandlers.ts` (140-character and emoji checks); chat panel `client/src/components/ChatPanel.tsx` with `client/src/chat/chatRules.ts`; bubbles above the avatars in `SeatGrid.tsx` | AC-1.5, AC-1.6, AC-1.7 | AT-1 | TC-07; `library/chatSockets.test.ts`, `client/src/chat/chatRules.test.ts` |
+| FR-6 | 3.2: `StudyTimer`, `IdleState`, `RunningState`, `PausedState`, `getActiveDuration()` | Implemented: `timer/StudyTimer.ts`, `IdleState.ts`, `RunningState.ts`, `PausedState.ts`; `sockets/timerHandlers.ts` (`timer:start` only while seated, `timer:pause`, `timer:resume`, `timer:finish`); controls in `client/src/components/StudyTimerPanel.tsx` | AC-2.1, AC-2.2, AC-2.3, AC-2.6, AC-2.8 | AT-2 | TC-03, TC-04; `timer/studyTimer.test.ts` |
+| FR-7 | 3.2: `timer:autoPause`, `pausedCount` | Implemented: `timer:autoPause` in `sockets/timerHandlers.ts` and `StudyTimer.autoPauseTimer()` (only automatic pauses are counted); the `visibilitychange` check in `StudyTimerPanel.tsx`; `study_sessions.paused_count` (task 4) | AC-2.4, AC-2.5, AC-2.6, AC-2.7 | AT-2 | TC-03; `timer/studyTimer.test.ts` |
 | FR-8 | 3.4: `PointService`, `StandardPointStrategy`, `StudySession.getActiveMinutes()` | Implemented: `points/`, `models/` | AC-4.1, AC-4.2, AC-4.3 | AT-4 | TC-04; `points.test.ts` |
 | FR-9 | 3.4: `TierPolicy`; 3.3: tier check in `canPurchase()` | Implemented: `points/TierPolicy.ts`, `store/StoreService.ts` (task 18); `403 TIER_LOCKED` in `routes/storeRoutes.ts`; card states and tier bar in `client/src/store/cardState.ts`, `client/src/pages/StorePage.tsx` | AC-3.2, AC-3.5, AC-4.4, AC-4.5 | AT-3 (passed 29/11/2026), AT-4 | TC-05; `points.test.ts`, `store.test.ts`, `storeService.test.ts`, `client/src/store/cardState.test.ts` |
 | FR-10 | 3.3: `StoreService`, `ItemFactory`, `StoreItem`, `Inventory`; `GET /api/store/items`, `POST /api/store/buy` | Implemented: `store/` (task 18); `items` and `inventory` tables and seed data (tasks 4, 21); `StoreService.buyItem()` and `db/PgStoreRepository.ts` (task 19); `GET /api/store/items`, `POST /api/store/buy`, `GET /api/inventory` in `routes/storeRoutes.ts`; store screen `client/src/pages/StorePage.tsx` | AC-3.1 to AC-3.9 | AT-3 (passed 29/11/2026) | TC-05; `store.test.ts`, `storeService.test.ts`, `storeRepository.db.test.ts`, `routes/apiRoutes.test.ts` |
-| FR-16 | 3.4, step 7: the session is saved with its points | Implemented: `study_sessions` table (task 4), `PgSessionRepository.saveFinishedSession()` (task 15) | AC-2.8, AC-4.2, AC-4.6 | AT-2, AT-4 | TC-04; `sessionRepository.test.ts`, `sessionRepository.db.test.ts` |
-| NFR-1 | 3.1: the Observer pushes every change; no polling | Planned: tasks 10, 16 | AC-1.9 | AT-1 | TC-02, TC-09 |
-| NFR-2 | 2.2, 3.2: the server keeps the authoritative timer | Planned: task 13 | AC-2.9, AC-4.7 | AT-2, AT-4 | TC-10 |
-| NFR-3 | 2.3: authenticated REST and WebSocket; 3.3: purchase in one transaction | Implemented: database constraints (task 4), parameterized queries (task 15), authentication (task 11: `auth/`, `routes/requireAuth.ts`, `sockets/socketAuth.ts`), purchase transaction with a row lock (task 19: `SELECT ... FOR UPDATE` in `db/PgStoreRepository.ts`), item id check (`routes/storeRoutes.ts`). Planned: chat input checks (task 14) | AC-1.10, AC-1.11, AC-3.7, AC-3.8, AC-3.9 | AT-1, AT-3 (AC-3.7 to AC-3.9 passed 29/11/2026) | TC-01, TC-05, TC-07; `sessionRepository.db.test.ts`, `storeRepository.db.test.ts`, `routes/apiRoutes.test.ts`, `app.test.ts` |
-| NFR-8 | 2.2: business logic covered by unit tests | Implemented: 49 automated tests for points, store, and sessions (5 of them need `TEST_DATABASE_URL`). Planned: CI (task 6), timer tests (task 13) | AC-2.10, AC-4.8 | AT-2, AT-4 | `npm test` |
+| FR-16 | 3.4, step 7: the session is saved with its points | Implemented: `study_sessions` table (task 4), `PgSessionRepository.saveFinishedSession()` (task 15), called at `timer:finish` in `sockets/timerHandlers.ts` | AC-2.8, AC-4.2, AC-4.6 | AT-2, AT-4 | TC-04; `sessionRepository.test.ts`, `sessionRepository.db.test.ts` |
+| NFR-1 | 3.1: the Observer pushes every change; no polling | Implemented: `LibraryRoom` notifies every attached `UserClient` after each change, which emits `room:state` over Socket.io; the client only listens (`useLibraryRoom.ts`), there is no polling | AC-1.9 | AT-1 | TC-02, TC-09; `library/librarySockets.test.ts` |
+| NFR-2 | 2.2, 3.2: the server keeps the authoritative timer | Implemented: the timer runs on the server (`StudyTimer` in `sockets/timerHandlers.ts`); the client sends only commands without durations or points and shows `timer:state` and `session:result`. Reconnection (FR-15): Sprint 2 | AC-2.9, AC-4.7 | AT-2, AT-4 | TC-10; `timer/studyTimer.test.ts` |
+| NFR-3 | 2.3: authenticated REST and WebSocket; 3.3: purchase in one transaction | Implemented: database constraints (task 4), parameterized queries (task 15), authentication (task 11: `auth/`, `routes/requireAuth.ts`, `sockets/socketAuth.ts`), purchase transaction with a row lock (task 19: `SELECT ... FOR UPDATE` in `db/PgStoreRepository.ts`), item id check (`routes/storeRoutes.ts`), chat input checks (task 14: `sockets/chatHandlers.ts`), chat shown as plain text (`ChatPanel.tsx`, `SeatGrid.tsx`) | AC-1.10, AC-1.11, AC-3.7, AC-3.8, AC-3.9 | AT-1, AT-3 (AC-3.7 to AC-3.9 passed 29/11/2026) | TC-01, TC-05, TC-07; `sessionRepository.db.test.ts`, `storeRepository.db.test.ts`, `routes/apiRoutes.test.ts`, `app.test.ts`, `library/chatSockets.test.ts` |
+| NFR-8 | 2.2: business logic covered by unit tests | Implemented: 192 server tests in 19 suites (16 of them need `TEST_DATABASE_URL`) and the client tests (Vitest), all passing on `main`; points, store, sessions, timer, library, chat, authentication, API, and server wiring. Planned: CI (task 6) | AC-2.10, AC-4.8 | AT-2, AT-4 | `npm test` in `server/` and `client/` |
 
 ## Appendix B: Test Data and SQL Checks
 

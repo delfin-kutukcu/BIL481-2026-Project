@@ -1,0 +1,43 @@
+# Reference deployment, 2026-11-29T15:55Z UTC; Linux x86_64; Node.js v22.23.5; npm 10.9.9; PostgreSQL 16.15
+$ git clone https://github.com/delfin-kutukcu/BIL481-2026-Project.git && cd BIL481-2026-Project
+$ git log -1 --format='%h %s'
+2e0034e Merge pull request #21 from delfin-kutukcu/fix/timer-seat-warning
+$ cd server && npm install
+added 402 packages in 18s
+$ cp .env.example .env   # DATABASE_URL and JWT_SECRET filled in (values not shown)
+$ npm run db:init
+db:init on localhost:5432/studyloft_demo
+- Creating tables (src/db/schema.sql)
+Done. The store has 0 items.
+$ npm run db:seed
+db:seed on localhost:5432/studyloft_demo
+- Adding store items (src/db/seed.sql)
+Done. The store has 8 items.
+$ TEST_DATABASE_URL=postgres://...@localhost:5432/studyloft_test npm test
+Test Suites: 19 passed, 19 total
+Tests:       192 passed, 192 total
+$ npm run build
+studyloft-server@0.1.0 build
+tsc -p tsconfig.build.json
+$ cd ../client && npm install && npm run build
+added 109 packages in 10s
+dist/index.html                   0.39 kB │ gzip:  0.27 kB
+dist/assets/index-BqNdjCsn.css    7.80 kB │ gzip:  2.13 kB
+dist/assets/index-kbh4JmMA.js   287.86 kB │ gzip: 90.12 kB
+✓ built in 1.16s
+$ npm test
+Test Files  3 passed (3)
+Tests  17 passed (17)
+$ cd ../server && npm start
+[db] connected, store has 8 items
+[server] StudyLoft listening on http://localhost:3000
+[server] serving the client from BIL481-2026-Project/client/dist
+$ curl http://localhost:3000/health
+{"status":"ok"}
+$ curl -s -o /dev/null -w '%{http_code} %{content_type}' http://localhost:3000/
+200 text/html; charset=utf-8
+$ curl http://localhost:3000/api/store/items   # without login
+{"error":"UNAUTHORIZED"}
+$ (Ctrl+C)
+[api] GET /api/store/items 401 0ms
+[server] SIGINT received, shutting down
