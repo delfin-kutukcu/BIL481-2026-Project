@@ -2,8 +2,7 @@
 
 **BIL 481 Software Engineering - Project Assignment 3 (Fall 2026)**  
 **Group:** DİNÇ  
-**Version 0.8 (draft) · 29/11/2026**
-
+**Version 1.0 · 29/11/2026**
 ## Contributors
 - Çınar Aktaş (QA lead, report integration, analysis)
 - Delfin Kütükcü
@@ -51,6 +50,7 @@
 | 0.6 | 29/11/2026 | First page (version), 2 (AT-4 retest row), 3 (AT-4 row), 4.4 (retest of step 2, note R-1), 5 (AT-4 retest row), 6 (I-AT4-1), 8 (AT-4 retest files) | Retest of AT-4 step 2 on commit `7c25e4f` after the fix of I-AT4-1 (PR #22); the version on the first page now matches this table | Işıkalp Karakaş |
 | 0.7 | 29/11/2026 | First page (version), Task Matrix (4.2), 2 (AT-2, `npm test`), 3 (AT-2 row), 4.2, 5 (AT-2 laps), 6 (SCR-I1 fixed), 8 (AT-2 files, `npm test`) | Results of the real-time AT-2 run on commit `da69d63`; run by Nildeniz Efe in place of Nadide Zeynep Dedeoğlu | Nildeniz Efe |
 | 0.8 | 29/11/2026 | First page (version), 7 | Analysis written: overall result, what works, open issues, demo risks, and the P5 plan | Çınar Aktaş |
+| 1.0 | 29/11/2026 | First page (version), 7 | Final version for PA3: template sentence of Section 7 removed, AT-1 latency range in the analysis matches Section 5 | Çınar Aktaş, Nildeniz Efe |
 
 ---
 
@@ -250,11 +250,9 @@ Every Fail in Section 4 gets one row. Write failures honestly; a clear cause and
 
 ## 7. Analysis
 
-*Written by the QA lead after all results are in. Short points are enough.*
-
 - **Overall result:** all 4 acceptance tests pass, and all 44 of 44 steps pass (AT-1 15/15, AT-2 12/12, AT-3 10/10, AT-4 7/7). In the first runs 43 of 44 steps passed: AT-4 step 2 failed only because a note was missing in the result (I-AT4-1); the points and the saved data were already correct. The note was added in PR #22, and the retest of step 2 on `7c25e4f` passed (note R-1). `npm test` on `da69d63` passed with 0 failures (192 server tests, 20 client tests).
 - **What works well:** the four design patterns passed their tests.
-  - *Observer (UC1, AT-1):* seat, status, and chat updates reached all clients in 1 to 3 ms (limit 200 ms); occupied seats, the 140-character limit, and script text were handled correctly.
+  - *Observer (UC1, AT-1):* seat, status, and chat updates reached all clients in 1 to 20 ms (limit 200 ms); occupied seats, the 140-character limit, and script text were handled correctly.
   - *State (UC2, AT-2):* the timer moved only through the allowed states, paused automatically when the tab was hidden, and stored exactly 960 s and 80 points; no frame from the client carried a duration or points.
   - *Factory (UC3, AT-3):* the 8 items were created with the right type, cost, and tier; the server rejected every invalid or simultaneous request without changing data (row lock in `PgStoreRepository`).
   - *Strategy (UC4, AT-4):* points (0 under 15 minutes, 5 per minute above) and tier unlocks matched the plan, and every shown value equals the stored value.
