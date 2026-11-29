@@ -20,6 +20,10 @@ export interface SessionResult {
   pausedCount: number;
 }
 
+interface RoomStatePayload {
+  users: Array<{ userId: number; seatId: number | null }>;
+}
+
 function formatDuration(totalSec: number): string {
   const mins = Math.floor(totalSec / 60);
   const secs = totalSec % 60;
@@ -29,7 +33,8 @@ function formatDuration(totalSec: number): string {
 //Yetkili süre sunucuda tutulur; sekme gizlendiğinde anti-cheat için timer:autoPause gönderilir.
 export function StudyTimerPanel() {
   const { socket, connected } = useSocket();
-  const { updateUser } = useAuth();
+  const { session, updateUser } = useAuth();
+  const currentUserId = session?.user.userId;
 
   const [timer, setTimer] = useState<TimerSnapshot>({
     state: 'IDLE',
@@ -58,7 +63,7 @@ export function StudyTimerPanel() {
     return () => window.clearInterval(id);
   }, [timer.state]);
 
-  //Socket olaylarını dinle: timer:state ve session:result
+  //Socket olaylarını dinle: timer:state, session:result ve room:state
   useEffect(() => {
     if (!socket) return;
 
@@ -78,14 +83,24 @@ export function StudyTimerPanel() {
       });
     };
 
+    const onRoomState = (roomState: RoomStatePayload) => {
+      if (currentUserId === undefined) return;
+      const me = roomState.users.find((u) => u.userId === currentUserId);
+      if (me && me.seatId !== null) {
+        setError((prev) => (prev === 'Please take a seat in the library first.' ? null : prev));
+      }
+    };
+
     socket.on('timer:state', onTimerState);
     socket.on('session:result', onSessionResult);
+    socket.on('room:state', onRoomState);
 
     return () => {
       socket.off('timer:state', onTimerState);
       socket.off('session:result', onSessionResult);
+      socket.off('room:state', onRoomState);
     };
-  }, [socket, updateUser]);
+  }, [socket, updateUser, currentUserId]);
 
   //Anti-cheat:sekme gizlenince timer:autoPause, tekrar görünür olunca timer:resume
   useEffect(() => {
