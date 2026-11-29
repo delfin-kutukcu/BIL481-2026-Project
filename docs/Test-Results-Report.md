@@ -2,7 +2,7 @@
 
 **BIL 481 Software Engineering - Project Assignment 3 (Fall 2026)**  
 **Group:** DİNÇ  
-**Version 0.7 (draft) · 29/11/2026**
+**Version 0.8 (draft) · 29/11/2026**
 
 ## Contributors
 - Çınar Aktaş (QA lead, report integration, analysis)
@@ -50,6 +50,7 @@
 | 0.5 | 29/11/2026 | Task Matrix (4.1, 5), 2 (AT-1 row), 3 (AT-1 row), 4.1, 5 (AT-1 samples), 8 (AT-1 files) | Results of the AT-1 run on commit `4234cf8`, with the ten timing samples and evidence; AT-1 run by Işıkalp Karakaş in place of Delfin Kütükçü | Işıkalp Karakaş |
 | 0.6 | 29/11/2026 | First page (version), 2 (AT-4 retest row), 3 (AT-4 row), 4.4 (retest of step 2, note R-1), 5 (AT-4 retest row), 6 (I-AT4-1), 8 (AT-4 retest files) | Retest of AT-4 step 2 on commit `7c25e4f` after the fix of I-AT4-1 (PR #22); the version on the first page now matches this table | Işıkalp Karakaş |
 | 0.7 | 29/11/2026 | First page (version), Task Matrix (4.2), 2 (AT-2, `npm test`), 3 (AT-2 row), 4.2, 5 (AT-2 laps), 6 (SCR-I1 fixed), 8 (AT-2 files, `npm test`) | Results of the real-time AT-2 run on commit `da69d63`; run by Nildeniz Efe in place of Nadide Zeynep Dedeoğlu | Nildeniz Efe |
+| 0.8 | 29/11/2026 | First page (version), 7 | Analysis written: overall result, what works, open issues, demo risks, and the P5 plan | Çınar Aktaş |
 
 ---
 
@@ -251,11 +252,31 @@ Every Fail in Section 4 gets one row. Write failures honestly; a clear cause and
 
 *Written by the QA lead after all results are in. Short points are enough.*
 
-- **Overall result:** how many of the 4 tests and how many of the 44 steps passed.
-- **What works well:** for example, the Observer, State, Factory, and Strategy parts that passed their tests.
-- **What does not work:** each failed step in one line, with its cause (not implemented yet, bug, test setup).
-- **Risks for the demo:** which failed or untested parts can break the demo and how we will avoid them.
-- **Plan:** what is fixed next and who owns it (P5 Testing and Stabilization, 06/12/2026 to 16/12/2026).
+- **Overall result:** all 4 acceptance tests pass, and all 44 of 44 steps pass (AT-1 15/15, AT-2 12/12, AT-3 10/10, AT-4 7/7). In the first runs 43 of 44 steps passed: AT-4 step 2 failed only because a note was missing in the result (I-AT4-1); the points and the saved data were already correct. The note was added in PR #22, and the retest of step 2 on `7c25e4f` passed (note R-1). `npm test` on `da69d63` passed with 0 failures (192 server tests, 20 client tests).
+- **What works well:** the four design patterns passed their tests.
+  - *Observer (UC1, AT-1):* seat, status, and chat updates reached all clients in 1 to 3 ms (limit 200 ms); occupied seats, the 140-character limit, and script text were handled correctly.
+  - *State (UC2, AT-2):* the timer moved only through the allowed states, paused automatically when the tab was hidden, and stored exactly 960 s and 80 points; no frame from the client carried a duration or points.
+  - *Factory (UC3, AT-3):* the 8 items were created with the right type, cost, and tier; the server rejected every invalid or simultaneous request without changing data (row lock in `PgStoreRepository`).
+  - *Strategy (UC4, AT-4):* points (0 under 15 minutes, 5 per minute above) and tier unlocks matched the plan, and every shown value equals the stored value.
+- **What does not work:** no step fails now. Three minor issues remain, none of them blocks a use case:
+  - AT3-I2: all furniture cards show the same chair icon and all clothing cards the same shirt icon (one icon per item type in `StorePage.tsx`).
+  - AT3-I3: the console shows `404 Not Found` for `/favicon.ico` (no favicon in `client/`).
+  - AT3-I4: AT-3, like the other tests, was run on a local build, not on the demo deployment (`AT-3-Store.md`).
+- **Risks for the demo:**
+  - *Different commits:* each test ran on a different commit (`4234cf8`, `da69d63`, `a229f05`, `6a634ad`/`7c25e4f`), and none ran on the demo deployment. We avoid this by running all four tests again on the final `main` commit on the demo machine (the scripts `run-at2.js` and `run-at3.js` can be reused).
+  - *Timer auto-pause:* the timer pauses when its tab is hidden. If the presenter switches to slides or another tab during the demo, the session pauses. We will use a separate window for the timer user and keep it visible.
+  - *Browsers:* only Chrome was checked (NFR-7); Safari, Firefox, and Edge are not tested yet. The demo will use Chrome until they are checked.
+  - *Setup:* the server needs PostgreSQL and the environment variables of the Deployment Plan; a missing variable stops the demo. The setup will be done and checked the day before, from a clean clone.
+  - *Timing method (AT-1):* the guest window had a clock offset (note T-1). A repeated run will use three Chrome profiles.
+- **Plan (P5 Testing and Stabilization, 06/12/2026 to 16/12/2026):**
+
+  | Task | Owner | Done when |
+  | :--- | :--- | :--- |
+  | Fix AT3-I2 (one icon per item) and AT3-I3 (favicon), then repeat AT-3 | Işıkalp Karakaş (store), Nildeniz Efe (client) | AT-3 10/10 and no console errors |
+  | Browser check in Safari, Firefox, and Edge (NFR-7) | Nildeniz Efe | Screenshots at 1280, 1440, 1920 px in each browser |
+  | Run AT-1 to AT-4 and `npm test` on the final `main` commit on the demo deployment (closes AT3-I4) | Çınar Aktaş, with each test's owner | All 44 steps Pass; this report updated |
+  | Repeat AT-1 timing with three Chrome profiles | Delfin Kütükçü | All 10 samples on one clock, under 200 ms |
+  | Demo rehearsal from a clean clone with the Deployment Plan | All members | Full demo runs without errors |
 
 ## 8. Logs and Outputs
 
