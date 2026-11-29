@@ -1,0 +1,7 @@
+--:--  420["timer:start"]
+00:00.0  422["timer:start"]
+06:00.0  42["timer:autoPause"]
+08:00.0  42["timer:resume"]
+13:00.0  423["timer:pause"]
+15:00.0  424["timer:resume"]
+20:00.0  425["timer:finish"]

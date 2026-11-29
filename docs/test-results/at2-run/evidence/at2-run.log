@@ -1,0 +1,36 @@
+[17:37:37 | --:--] POST /api/auth/register atest_timer -> 201
+[17:37:37 | --:--] POST /api/auth/register atest_observer -> 201
+[17:37:37 | --:--] AT-2 run | commit da69d63 | http://localhost:3000 | Chrome Chrome/153.0.8010.12 | scale 1
+[17:37:42 | --:--] >>> STEP 1: PASS - status IDLE; message "Please take a seat in the library first."
+[17:37:43 | --:--] >>> STEP 2: PASS - status IDLE, buttons [Start]; O sees "A atest_timer AVAILABLE"
+[17:37:43 | 00:00.0] Start pressed, stopwatch 0:00
+[17:37:44 | 00:00.9] >>> STEP 3: PASS - status RUNNING, buttons [Pause,Finish]; O sees "A atest_timer STUDYING"
+[17:43:43 | 06:00.0] 6:00 T switched to another tab
+[17:43:43 | 06:00.1] >>> STEP 4: PASS - T tab hidden; O shows IDLE (PAUSED) after 12 ms
+[17:45:43 | 08:00.0] 8:00 T returned to the StudyLoft tab
+[17:45:43 | 08:00.4] >>> STEP 5: PASS - T status RUNNING (no click); O shows STUDYING after 34 ms
+[17:50:43 | 13:00.0] 13:00 Pause pressed
+[17:50:43 | 13:00.4] >>> STEP 6: PASS - status PAUSED, buttons [Resume,Finish]; O shows IDLE (PAUSED) after 9 ms
+[17:51:43 | 14:00.0] 14:00 T switched to another tab
+[17:52:13 | 14:30.0] 14:30 T returned
+[17:52:15 | 14:31.6] >>> STEP 7: PASS - status PAUSED; O sees "A atest_timer IDLE (PAUSED)"
+[17:52:43 | 15:00.0] 15:00 Resume pressed
+[17:52:43 | 15:00.1] >>> STEP 8: PASS - status RUNNING; O shows STUDYING after 7 ms
+[17:57:43 | 20:00.0] 20:00 Finish pressed
+[17:57:44 | 20:01.0] >>> STEP 9: PASS - "Session finished! Active time: 16:00 · +80 pts"; O seat 10: "empty"
+[17:57:44 | 20:01.0]   sent --:--  420["timer:start"]
+[17:57:44 | 20:01.0]   sent 00:00.0  422["timer:start"]
+[17:57:44 | 20:01.0]   sent 06:00.0  42["timer:autoPause"]
+[17:57:44 | 20:01.0]   sent 08:00.0  42["timer:resume"]
+[17:57:44 | 20:01.0]   sent 13:00.0  423["timer:pause"]
+[17:57:44 | 20:01.0]   sent 15:00.0  424["timer:resume"]
+[17:57:44 | 20:01.0]   sent 20:00.0  425["timer:finish"]
+[17:57:44 | 20:01.0] >>> STEP 10: PASS - 7 timer frames (timer:start, timer:autoPause, timer:resume, timer:pause, timer:finish); frames with a duration or points: 0
+[17:57:44 | 20:01.0] $ psql: B.3 session query for atest_timer
+[17:57:44 | 20:01.1] session_id | active_duration_sec | paused_count | points_earned |        finished_at         
+------------+---------------------+--------------+---------------+----------------------------
+          1 |                 960 |            1 |            80 | 2026-11-29 20:57:43.512+03
+(1 row)
+[17:57:44 | 20:01.1] >>> STEP 11: PASS - 1 row: active_duration_sec 960, paused_count 1, points_earned 80; user balance 80/80
+[17:57:44 | 20:01.4] console errors: none
+[17:57:44 | 20:01.4] RESULT (steps 1-11): 11/11 passed

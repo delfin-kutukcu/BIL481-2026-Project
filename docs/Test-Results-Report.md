@@ -2,7 +2,7 @@
 
 **BIL 481 Software Engineering - Project Assignment 3 (Fall 2026)**  
 **Group:** DİNÇ  
-**Version 0.6 (draft) · 29/11/2026**
+**Version 0.7 (draft) · 29/11/2026**
 
 ## Contributors
 - Çınar Aktaş (QA lead, report integration, analysis)
@@ -30,7 +30,7 @@
 | 1. Introduction, 2. Test Environment | Çınar Aktaş | Purpose, scope, test environment and tested commit |
 | 3. Summary of Results | Çınar Aktaş | Pass/Fail summary of the four acceptance tests |
 | 4.1 AT-1 Interact in Library | Işıkalp Karakaş | Ran AT-1 in place of Delfin Kütükçü (away on the test day): step results, timing samples, evidence |
-| 4.2 AT-2 Manage Study Timer | Nadide Zeynep Dedeoğlu | Step results, evidence, issues of AT-2 |
+| 4.2 AT-2 Manage Study Timer | Nildeniz Efe, Nadide Zeynep Dedeoğlu | Nildeniz Efe ran the 12 steps of AT-2 in real time (step results, lap times, WebSocket frames, SQL, evidence); Nadide Zeynep Dedeoğlu ran an earlier manual session and fixed SCR-I1 (PR #21) |
 | 4.3 AT-3 Buy Items in Virtual Store | Nildeniz Efe | Step results, evidence (screenshots, browser check), issues of AT-3; screenshots of AT-1, AT-2, AT-4 key steps |
 | 2. Test Environment (table per test), 8. Logs and Outputs (file references, `npm test`, deployment log) | Nildeniz Efe | Filled in from the test sections and the evidence files |
 | 4.4 AT-4 Calculate Points & Unlock Tiers | Işıkalp Karakaş | Step results, evidence, issues of AT-4 |
@@ -49,6 +49,7 @@
 | 0.4 | 29/11/2026 | 2, 8 | Test environment of each test; Section 8 points to the existing evidence files, `npm test` output and deployment log added | Nildeniz Efe |
 | 0.5 | 29/11/2026 | Task Matrix (4.1, 5), 2 (AT-1 row), 3 (AT-1 row), 4.1, 5 (AT-1 samples), 8 (AT-1 files) | Results of the AT-1 run on commit `4234cf8`, with the ten timing samples and evidence; AT-1 run by Işıkalp Karakaş in place of Delfin Kütükçü | Işıkalp Karakaş |
 | 0.6 | 29/11/2026 | First page (version), 2 (AT-4 retest row), 3 (AT-4 row), 4.4 (retest of step 2, note R-1), 5 (AT-4 retest row), 6 (I-AT4-1), 8 (AT-4 retest files) | Retest of AT-4 step 2 on commit `7c25e4f` after the fix of I-AT4-1 (PR #22); the version on the first page now matches this table | Işıkalp Karakaş |
+| 0.7 | 29/11/2026 | First page (version), Task Matrix (4.2), 2 (AT-2, `npm test`), 3 (AT-2 row), 4.2, 5 (AT-2 laps), 6 (SCR-I1 fixed), 8 (AT-2 files, `npm test`) | Results of the real-time AT-2 run on commit `da69d63`; run by Nildeniz Efe in place of Nadide Zeynep Dedeoğlu | Nildeniz Efe |
 
 ---
 
@@ -71,18 +72,18 @@ The four tests were run by different testers on local builds of `main` (Deployme
 | Test | Tested commit | Date | Machine and versions | Client |
 | :--- | :--- | :--- | :--- | :--- |
 | AT-1 | `4234cf8` | 29/11/2026, about 18:20 to 19:06 | macOS, Chrome (normal, incognito, and guest window) | Vite (`npm run dev`) |
-| AT-2 | recorded by the tester in Section 4.2 | | | |
+| AT-2 | `da69d63` | 29/11/2026, 20:37 to 20:58 | Linux x86_64, Node.js 22, PostgreSQL 16, Chrome 153 (two profiles) | built, served by the server at `http://localhost:3000` |
 | AT-3 | `a229f05` (repeated on `e791e67`) | 29/11/2026 | Linux x86_64, Node.js 22, PostgreSQL 16, Chrome 153 | built, served by the server at `http://localhost:3000` |
 | AT-4 | `6a634ad` (server built from `6ecc22d`, same `server/` code) | 29/11/2026, 16:05 to 17:30 | macOS, Chrome, DBeaver for SQL | Vite (`npm run dev`) |
 | AT-4 retest (step 2) | `7c25e4f` (after PR #22) | 29/11/2026, about 19:42 to 20:02 | macOS, Chrome, DBeaver for SQL | Vite (`npm run dev`) |
-| `npm test` | `2e0034e` | 29/11/2026 | Linux x86_64, Node.js 22, PostgreSQL 16 | 192 server tests and 17 client tests passed (Section 8) |
+| `npm test` | `da69d63` | 29/11/2026 | Linux x86_64, Node.js 22, PostgreSQL 16 | 192 server tests and 20 client tests passed (Section 8) |
 
 ## 3. Summary of Results
 
 | Test | Scenario | Tester | Steps passed | Result | Issues |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | AT-1 | Interact in Library | Işıkalp Karakaş (in place of Delfin Kütükçü) | 15 / 15 | Pass | none (timing notes T-1, T-2) |
-| AT-2 | Manage Study Timer | Nadide Zeynep Dedeoğlu | TODO / 12 | TODO (Pass / Fail) | TODO |
+| AT-2 | Manage Study Timer | Nildeniz Efe (in place of Nadide Zeynep Dedeoğlu) | 12 / 12 | Pass | none |
 | AT-3 | Buy Items in Virtual Store | Nildeniz Efe | 10 / 10 | Pass | AT3-I2, AT3-I3 (minor, not failures) |
 | AT-4 | Calculate Points & Unlock Tiers | Işıkalp Karakaş | 6 / 7 in the first run; 7 / 7 after the retest of step 2 | Fail in the first run (only step 2: missing note); Pass after the retest | I-AT4-1 (fixed in PR #22) |
 
@@ -125,22 +126,30 @@ How to fill: write what you saw in *Observed result*, then `Pass` or `Fail`, and
 
 ### 4.2 AT-2: Manage Study Timer
 
-**Tester:** Nadide Zeynep Dedeoğlu · **Code owner:** Nadide Zeynep Dedeoğlu · **Date:** TODO · **Result:** TODO
+**Tester:** Nildeniz Efe (in place of Nadide Zeynep Dedeoğlu, who wrote the timer) · **Code owner:** Nadide Zeynep Dedeoğlu · **Date:** 29/11/2026, 20:37 to 20:58 · **Result:** Pass, 12 of 12 steps passed
 
 | Step | Expected result (short) | Observed result | Pass / Fail | Evidence | Issue |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | The timer cannot be started (Start is not available, or T is asked to take a seat first) | | | | |
-| 2 | The timer is Idle and offers only Start | | | | |
-| 3 | The timer is Running and offers only Pause and Finish | | | | |
-| 4 | Within 1 s, O sees T as IDLE (PAUSED) | | | | |
-| 5 | Without any click, T's timer is Running again, and O sees STUDYING | | | | |
-| 6 | The timer is Paused and offers only Resume and Finish | | | | |
-| 7 | The timer is still Paused; it does not continue on its own | | | | |
-| 8 | The timer is Running; O sees STUDYING | | | | |
-| 9 | A result dialog shows an active time of 16 min and +80 points | | | | |
-| 10 | No frame contains a duration or a point value | | | | |
-| 11 | One row: `active_duration_sec` equals the active time from the laps ± 2 s (planned 960 s), `paused_count` = 1, `points_earned` = 80 | | | | |
-| 12 | The timer unit tests (state transitions, active duration, pause count) run and pass | | | | |
+| 1 | The timer cannot be started (Start is not available, or T is asked to take a seat first) | Start pressed without a seat: the timer stays Idle and shows "Please take a seat in the library first." | Pass | `test-results/at2-run/evidence/at2-step01-not-seated.png` | |
+| 2 | The timer is Idle and offers only Start | Idle, only Start; O sees T as AVAILABLE; the message of step 1 is gone (SCR-I1 fixed) | Pass | `test-results/at2-run/evidence/at2-step02-seated-idle.png` | |
+| 3 | The timer is Running and offers only Pause and Finish | Running, only Pause and Finish; O sees STUDYING | Pass | `test-results/at2-run/evidence/at2-step03-observer-studying.png` | |
+| 4 | Within 1 s, O sees T as IDLE (PAUSED) | T's tab hidden at 6:00.0; O shows IDLE (PAUSED) after 12 ms | Pass | `test-results/at2-run/evidence/at2-step04-observer-auto-paused.png` | |
+| 5 | Without any click, T's timer is Running again, and O sees STUDYING | Back at 8:00.0; Running again without a click; O shows STUDYING after 34 ms | Pass | `test-results/at2-run/evidence/at2-step05-running-again.png` | |
+| 6 | The timer is Paused and offers only Resume and Finish | Pause at 13:00.0; only Resume and Finish; O shows IDLE (PAUSED) after 9 ms | Pass | `test-results/at2-run/evidence/at2-step06-paused.png` | |
+| 7 | The timer is still Paused; it does not continue on its own | Hidden 14:00.0 to 14:30.0; still Paused at 11:00 active, "Auto-pauses: 1"; O still sees IDLE (PAUSED) | Pass | `test-results/at2-run/evidence/at2-step07-still-paused.png` | |
+| 8 | The timer is Running; O sees STUDYING | Resume at 15:00.0; Running; O shows STUDYING after 7 ms | Pass | `test-results/at2-run/evidence/at2-step08-observer-studying.png` | |
+| 9 | A result dialog shows an active time of 16 min and +80 points | Finish at 20:00.0: "Session finished! Active time: 16:00 · +80 pts"; top bar 80 pts; T's seat empty on O's screen | Pass | `test-results/at2-run/evidence/at2-step09-result.png`, `test-results/at2-run/evidence/at2-step09-observer-seat-empty.png` | |
+| 10 | No frame contains a duration or a point value | 7 timer frames sent: `["timer:start"]` (step 1 and 3), `["timer:autoPause"]`, `["timer:resume"]` (twice), `["timer:pause"]`, `["timer:finish"]`; none has a duration or points | Pass | `test-results/at2-run/evidence/at2-ws-frames-sent.txt` | |
+| 11 | One row: `active_duration_sec` equals the active time from the laps ± 2 s (planned 960 s), `paused_count` = 1, `points_earned` = 80 | One row: `active_duration_sec` 960, `paused_count` 1, `points_earned` 80 (stopwatch 960 s, difference 0 s); balance 80 / 80 | Pass | `test-results/at2-run/evidence/at2-run.log` | |
+| 12 | The timer unit tests (state transitions, active duration, pause count) run and pass | `npm test` on `da69d63`: 19 suites, 192 tests passed, 0 failed; timer tests: 4 passed (state transitions, active duration, pause count only for automatic pauses, finish) | Pass | `test-results/at2-run/evidence/npm-test.txt` | |
+
+**How the test was run.** Real-time run of the timeline of Section 4.2 (20 minutes) on a local build of commit `da69d63`: server started with `npm start`, client built and served at `http://localhost:3000`, PostgreSQL 16 created with `npm run db:reset`. T (`atest_timer`) and O (`atest_observer`) used two separate Chrome 153 profiles (1280 × 900 px). The tab of T was hidden by bringing another tab of the same window to the front; T's page then reported `visibilityState = hidden`. The sent WebSocket frames of T were recorded with the Chrome DevTools Protocol (the data of the DevTools Network tab), and the lap times by the script clock. All steps were run in order with `docs/test-results/at2-run/run-at2.js`, which can be run again on the demo deployment.
+
+**Notes**
+- **Criteria:** AC-2.1 to AC-2.10 passed. Active time 960 s = 6 + 5 + 5 minutes; the manual pause (13:00 to 15:00) and the automatic pause (6:00 to 8:00) are both left out (AC-2.3), and only the automatic pause is counted (AC-2.7).
+- **Status changes on O's screen:** 7 ms to 34 ms after the action (AC-2.4 asks for 1 s).
+- **No issues** were found; the console showed no errors. SCR-I1 (Section 6) is fixed: the seat message disappears when T takes a seat (step 2).
+- **Earlier manual run:** Nadide Zeynep Dedeoğlu also ran a manual 20-minute session (branch `docs/at2-results`); it does not cover steps 4, 5, 7, and 10, so this run is the one recorded here.
 
 ### 4.3 AT-3: Buy Items in Virtual Store
 
@@ -215,7 +224,12 @@ Method and tables are in Appendix C of the Acceptance Tests document. Copy the r
 
 | Test | Session | Action | Planned time | Lap time |
 | :--- | :--- | :--- | :--- | :--- |
-| AT-2 | 1 | Tab hidden | 6:00 | |
+| AT-2 | 1 | Tab hidden | 6:00 | 6:00.0 |
+| AT-2 | 1 | Back on the tab | 8:00 | 8:00.0 |
+| AT-2 | 1 | Pause | 13:00 | 13:00.0 |
+| AT-2 | 1 | Tab hidden, back | 14:00, 14:30 | 14:00.0, 14:30.0 |
+| AT-2 | 1 | Resume | 15:00 | 15:00.0 |
+| AT-2 | 1 | Finish | 20:00 | 20:00.0; shown and stored active time 16:00 (960 s) |
 | AT-4 | 1 | Finish (after Pause at 20:00 and Resume at 25:00) | 35:30 | Lap not recorded; shown and stored active time 30:35 (1835 s), see D-1 |
 | AT-4 | 2 | Finish | 14:30 | Lap not recorded; shown and stored active time 14:30 (870 s) |
 | AT-4 | 3 | Finish | 15:30 | Lap not recorded; shown and stored active time 15:30 (930 s) |
@@ -231,7 +245,7 @@ Every Fail in Section 4 gets one row. Write failures honestly; a clear cause and
 | I-AT4-1 | AT-4 / 2 | `severity: low` | The result of a session under 15 active minutes shows "+0 pts" without the note that at least 15 active minutes are needed | The note is not implemented in `client/src/components/StudyTimerPanel.tsx`; the server result is correct (0 points, balances unchanged, session saved) | Show "At least 15 active minutes are needed to earn points." when `earnedPoints` is 0 and `activeDurationSec` is below 900, then repeat AT-4 step 2 | Not opened: Issues are turned off in the repository, so the defect is tracked in this report. Fixed in PR #22 (`7c25e4f`); AT-4 step 2 retested with Pass on 29/11/2026 (note R-1 of Section 4.4) |
 | AT3-I2 | AT-3 / 1 | Minor | Every furniture card shows the same chair icon and every clothing card the same shirt icon | One icon per item type in `StorePage.tsx` | One image or icon per item | To be opened |
 | AT3-I3 | AT-3 (browser check) | Minor | The browser console shows `404 Not Found` for `/favicon.ico` | No favicon in `client/` | Add a favicon to `client/public/` and link it in `client/index.html` | To be opened |
-| SCR-I1 | AT-2 / 2 | Minor | After Start without a seat, "Please take a seat in the library first." stays visible after the user takes a seat | The error of `StudyTimerPanel.tsx` is cleared only at the next timer action | Clear the error when the user's seat in `room:state` changes from empty to a seat | To be opened |
+| SCR-I1 | AT-2 / 2 | Minor | After Start without a seat, "Please take a seat in the library first." stays visible after the user takes a seat | The error of `StudyTimerPanel.tsx` is cleared only at the next timer action | Clear the error when the user's seat in `room:state` changes from empty to a seat | Fixed in PR #21 (`8895433`); checked in AT-2 step 2 on `da69d63` |
 
 ## 7. Analysis
 
@@ -247,11 +261,11 @@ Every Fail in Section 4 gets one row. Write failures honestly; a clear cause and
 
 | Item | File | Notes |
 | :--- | :--- | :--- |
-| `npm test` output | `evidence/npm-test.txt` | commit `2e0034e`: 19 server suites (192 tests) and 3 client files (17 tests), 0 failures |
+| `npm test` output | `evidence/npm-test.txt` | commit `da69d63`: 19 server suites (192 tests), the timer tests in detail, and 4 client files (20 tests), 0 failures |
 | Deployment log | `evidence/deployment-log.txt` | reference deployment from a clean clone (Deployment Plan, Section 8) |
 | SQL outputs (Appendix B.3 queries) | `test-results/at3/evidence/at3-run.log` (AT-3), `evidence/sql-at4.txt` (AT-4) | |
 | Screenshots | `test-results/at3/evidence/` (AT-3), `evidence/at4-*.jpg` (AT-4), `test-results/screenshots/` (key steps of AT-1, AT-2, AT-4) | |
-| WebSocket frames and timing samples (AT-1, AT-2) | `evidence/ws-at1-A-1.jpg`, `ws-at1-A-2.jpg`, `ws-at1-B-1.jpg`, `ws-at1-B-2.jpg`, `ws-at1-C.jpg`, `timing-at1.txt` (AT-1); AT-2 added by its tester | AT-1: *Messages* list of each window, filtered with `seat\|timer\|chat\|room\|library` |
+| WebSocket frames and timing samples (AT-1, AT-2) | `evidence/ws-at1-A-1.jpg`, `ws-at1-A-2.jpg`, `ws-at1-B-1.jpg`, `ws-at1-B-2.jpg`, `ws-at1-C.jpg`, `timing-at1.txt` (AT-1); `test-results/at2-run/evidence/at2-ws-frames-sent.txt` (AT-2) | AT-1: *Messages* list of each window, filtered with `seat\|timer\|chat\|room\|library` |
 | AT-1 screenshots | `evidence/at1-step01-no-login.jpg` to `evidence/at1-step14-c-left.jpg`, and `at1-step06-repeat-c-seated.jpg`, `at1-step12-repeat-script.jpg`, `at1-step14-repeat-c-left.jpg` | one per step; the three repeated steps of note T-2 |
 | AT-4 SQL outputs | `evidence/sql-at4.txt` | steps 4 and 6, with the screenshots `at4-step4-users.jpg`, `at4-step4-sessions.jpg`, `at4-step6-sql.png`; the retest of step 2, with `at4-retest-sql-users.jpg`, `at4-retest-sql-sessions.jpg` |
 | AT-4 server log | `evidence/server-at4.log` | server log of the test day; the AT-4 account is user 32 |
@@ -261,3 +275,5 @@ Every Fail in Section 4 gets one row. Write failures honestly; a clear cause and
 | AT-3 server log and `npm test` | `test-results/at3/evidence/server.log`, `npm-test.log` | commit `a229f05` |
 | AT-3 screenshots and browser check | `test-results/at3/evidence/at3-step*.png`, `nfr7-chrome*.png` | Figures 1 to 6 of `AT-3-Store.md` |
 | Screenshots of AT-1, AT-2, AT-4 key steps | `test-results/screenshots/` | index with the step and criteria of each file in `README.md` |
+| AT-2 run output, lap times, SQL | `test-results/at2-run/evidence/at2-run.log`, `at2-results.json` | every step with its time and check |
+| AT-2 screenshots and server log | `test-results/at2-run/evidence/at2-step*.png`, `server.log` | commit `da69d63` |

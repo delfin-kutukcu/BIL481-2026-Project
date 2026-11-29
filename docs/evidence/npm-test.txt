@@ -1,31 +1,38 @@
-# npm test on main, commit 2e0034e, 2026-11-29T15:59Z UTC; Node.js v22.23.5; PostgreSQL 16
+# npm test on main, commit da69d63, 2026-11-29T17:38Z UTC; Node.js v22.23.5; PostgreSQL 16
 $ cd server && TEST_DATABASE_URL=postgres://...@localhost:5432/studyloft_test npm test
 PASS tests/library/chatSockets.test.ts
 PASS tests/app.test.ts
 PASS tests/library/librarySockets.test.ts
 PASS tests/routes/apiRoutes.test.ts
 PASS tests/db/storeRepository.db.test.ts
-PASS tests/db/sessionRepository.db.test.ts
 PASS tests/db/userRepository.db.test.ts
+PASS tests/db/sessionRepository.db.test.ts
 PASS tests/timer/studyTimer.test.ts
-PASS tests/auth/passwordHasher.test.ts
-PASS tests/auth/tokenService.test.ts
-PASS tests/store/storeService.test.ts
-PASS tests/db/sessionRepository.test.ts
-PASS tests/db/userRepository.test.ts
 PASS tests/db/storeRepository.test.ts
+PASS tests/auth/passwordHasher.test.ts
 PASS tests/store/store.test.ts
-PASS tests/library/libraryRoom.test.ts
-PASS tests/auth/authService.test.ts
 PASS tests/points/points.test.ts
+PASS tests/db/userRepository.test.ts
+PASS tests/store/storeService.test.ts
+PASS tests/library/libraryRoom.test.ts
+PASS tests/auth/tokenService.test.ts
+PASS tests/db/sessionRepository.test.ts
+PASS tests/auth/authService.test.ts
 PASS tests/auth/registrationRules.test.ts
 Test Suites: 19 passed, 19 total
 Tests:       192 passed, 192 total
-Time:        3.325 s, estimated 4 s
+
+$ cd server && npx jest tests/timer --verbose   # timer unit tests (AT-2 step 12)
+    ✓ starts in IDLE and ignores illegal pause/resume/finish calls
+    ✓ computes active duration excluding manual and automatic pauses, and increments pausedCount only on autoPause
+    ✓ timer:finish releases seat, returns lifetimePoints in session:result, and updates avatar status
+    ✓ returns SAVE_FAILED without crashing when session persistence throws
+Tests:       4 passed, 4 total
 
 $ cd client && npm test
 ✓ src/store/cardState.test.ts (5 tests)
 ✓ src/chat/chatRules.test.ts (8 tests)
 ✓ src/library/layout.test.ts (4 tests)
-Test Files  3 passed (3)
-Tests  17 passed (17)
+✓ src/timer/resultNote.test.ts (3 tests)
+Test Files  4 passed (4)
+Tests  20 passed (20)

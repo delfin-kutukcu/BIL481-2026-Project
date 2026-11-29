@@ -1,0 +1,12 @@
+[db] connected, store has 8 items
+[server] StudyLoft listening on http://localhost:3000
+[server] serving the client from <repo>/client/dist
+[api] POST /api/auth/register 201 107ms
+[api] POST /api/auth/register 201 81ms
+[api] POST /api/auth/login 200 89ms
+[socket] connected user=2
+[api] POST /api/auth/login 200 90ms
+[socket] connected user=1
+[socket] disconnected user=1 reason=transport close
+[socket] disconnected user=2 reason=transport close
+[server] SIGTERM received, shutting down

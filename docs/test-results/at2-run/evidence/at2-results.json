@@ -1,0 +1,94 @@
+{
+  "commit": "da69d63",
+  "scale": 1,
+  "results": [
+    {
+      "step": 1,
+      "criteria": "AC-2.1",
+      "expected": "The timer cannot be started (or T is asked to take a seat first)",
+      "observed": "status IDLE; message \"Please take a seat in the library first.\"",
+      "pass": true,
+      "evidence": "at2-step01-not-seated.png"
+    },
+    {
+      "step": 2,
+      "criteria": "AC-2.2",
+      "expected": "Idle, only Start; O sees T AVAILABLE",
+      "observed": "status IDLE, buttons [Start]; O sees \"A atest_timer AVAILABLE\"",
+      "pass": true,
+      "evidence": "at2-step02-seated-idle.png"
+    },
+    {
+      "step": 3,
+      "criteria": "AC-2.2",
+      "expected": "Running, only Pause and Finish; O sees STUDYING",
+      "observed": "status RUNNING, buttons [Pause,Finish]; O sees \"A atest_timer STUDYING\"",
+      "pass": true,
+      "evidence": "at2-step03-observer-studying.png"
+    },
+    {
+      "step": 4,
+      "criteria": "AC-2.4",
+      "expected": "Within 1 s, O sees T IDLE (PAUSED)",
+      "observed": "T tab hidden; O shows IDLE (PAUSED) after 12 ms",
+      "pass": true,
+      "evidence": "at2-step04-observer-auto-paused.png"
+    },
+    {
+      "step": 5,
+      "criteria": "AC-2.5",
+      "expected": "Running again without a click; O sees STUDYING",
+      "observed": "T status RUNNING (no click); O shows STUDYING after 34 ms",
+      "pass": true,
+      "evidence": "at2-step05-running-again.png"
+    },
+    {
+      "step": 6,
+      "criteria": "AC-2.2, AC-2.3",
+      "expected": "Paused, only Resume and Finish; O sees IDLE (PAUSED)",
+      "observed": "status PAUSED, buttons [Resume,Finish]; O shows IDLE (PAUSED) after 9 ms",
+      "pass": true,
+      "evidence": "at2-step06-paused.png"
+    },
+    {
+      "step": 7,
+      "criteria": "AC-2.6",
+      "expected": "Still Paused; does not continue on its own",
+      "observed": "status PAUSED; O sees \"A atest_timer IDLE (PAUSED)\"",
+      "pass": true,
+      "evidence": "at2-step07-still-paused.png"
+    },
+    {
+      "step": 8,
+      "criteria": "AC-2.2",
+      "expected": "Running; O sees STUDYING",
+      "observed": "status RUNNING; O shows STUDYING after 7 ms",
+      "pass": true,
+      "evidence": "at2-step08-observer-studying.png"
+    },
+    {
+      "step": 9,
+      "criteria": "AC-2.8",
+      "expected": "Active time 16 min, +80 points; T's seat is empty on O's screen",
+      "observed": "\"Session finished! Active time: 16:00 · +80 pts\"; O seat 10: \"empty\"",
+      "pass": true,
+      "evidence": "at2-step09-result.png, at2-step09-observer-seat-empty.png"
+    },
+    {
+      "step": 10,
+      "criteria": "AC-2.9",
+      "expected": "No frame contains a duration, an active time, or points",
+      "observed": "7 timer frames (timer:start, timer:autoPause, timer:resume, timer:pause, timer:finish); frames with a duration or points: 0",
+      "pass": true,
+      "evidence": "at2-ws-frames-sent.txt"
+    },
+    {
+      "step": 11,
+      "criteria": "AC-2.3, AC-2.7, AC-2.8",
+      "expected": "One row: active time ~960 s (stopwatch ± 2 s), paused_count 1, points 80",
+      "observed": "1 row: active_duration_sec 960, paused_count 1, points_earned 80; user balance 80/80",
+      "pass": true,
+      "evidence": "at2-run.log"
+    }
+  ]
+}

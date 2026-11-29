@@ -1,0 +1,12 @@
+{
+  "name": "studyloft-acceptance-at2",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real-time run of acceptance test AT-2 (Use Case 2: Manage Study Timer)",
+  "scripts": {
+    "at2": "node run-at2.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}
