@@ -1,0 +1,23 @@
+AT-1 timing samples (AC-1.9, limit 200 ms), 29/11/2026, commit 4234cf8.
+Times are the frame times of the Messages list in Chrome DevTools of each window
+(screenshots ws-at1-A-1.jpg, ws-at1-A-2.jpg, ws-at1-B-1.jpg, ws-at1-B-2.jpg, ws-at1-C.jpg).
+A = normal window (atest_reader_a), B = incognito window (atest_reader_b), C = guest window (atest_reader_c).
+
+Sample  Step            Sent (actor, frame)                      Received (frame)                                   Latency
+1       3               A 18:46:21.640  seat:take {seatId:1}     B 18:46:21.642  room:state                         2 ms
+2       4               B 18:47:07.198  seat:take {seatId:5}     A 18:47:07.199  room:state                         1 ms
+3       6 (repeated)    C 19:05:03.443  seat:take {seatId:6}     A 19:05:03.427, B 19:05:03.427 room:state          see note
+                                                                 C 19:05:03.463  room:state (C's own clock)         20 ms on C's clock
+4       7               A 18:49:44.035  timer:start              B 18:49:44.037  room:state (STUDYING)              2 ms
+5       8               A 18:50:21.659  timer:pause              B 18:50:21.661  room:state (IDLE (PAUSED))         2 ms
+6       9 (text)        A 18:51:20.873  chat:message             B 18:51:20.876  chat:new "Hello from A"            3 ms
+7       9 (emoji)       A 18:51:22.280  chat:emoji               B 18:51:22.282  chat:new emoji                     2 ms
+8       10              B 18:52:57.419  chat:message (140 ch.)   A 18:52:57.420  chat:new                           1 ms
+9       12 (repeated)   C 19:05:36.713  chat:message (script)    A 19:05:36.696, B 19:05:36.696 chat:new            see note
+                                                                 C 19:05:36.719  chat:new (C's own clock)           6 ms on C's clock
+10      14 (repeated)   C 19:06:03.088  library:leave            A 19:06:03.076, B 19:06:03.079 room:state          A and B within 3 ms
+
+Note: A and B share one clock (samples 1 and 2 are small in both directions). The guest window C's
+frame times are 12 to 17 ms later than A's for the same moment, so "A received minus C sent" is
+negative and is not used. Samples 3 and 9 are measured on C's own clock (sent frame to the broadcast
+received back by C), which includes the way back and is an upper bound. All values are below 200 ms.

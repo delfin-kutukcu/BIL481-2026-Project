@@ -29,12 +29,12 @@
 | :--- | :--- | :--- |
 | 1. Introduction, 2. Test Environment | Çınar Aktaş | Purpose, scope, test environment and tested commit |
 | 3. Summary of Results | Çınar Aktaş | Pass/Fail summary of the four acceptance tests |
-| 4.1 AT-1 Interact in Library | Delfin Kütükcü | Step results, evidence, issues of AT-1 |
+| 4.1 AT-1 Interact in Library | Işıkalp Karakaş | Ran AT-1 in place of Delfin Kütükçü (away on the test day): step results, timing samples, evidence |
 | 4.2 AT-2 Manage Study Timer | Nadide Zeynep Dedeoğlu | Step results, evidence, issues of AT-2 |
 | 4.3 AT-3 Buy Items in Virtual Store | Nildeniz Efe | Step results, evidence (screenshots, browser check), issues of AT-3; screenshots of AT-1, AT-2, AT-4 key steps |
 | 2. Test Environment (table per test), 8. Logs and Outputs (file references, `npm test`, deployment log) | Nildeniz Efe | Filled in from the test sections and the evidence files |
 | 4.4 AT-4 Calculate Points & Unlock Tiers | Işıkalp Karakaş | Step results, evidence, issues of AT-4 |
-| 5. Timing Results | Delfin Kütükcü, Nadide Zeynep Dedeoğlu, Işıkalp Karakaş | Timing samples (AT-1) and lap times (AT-2, AT-4) |
+| 5. Timing Results | Işıkalp Karakaş, Nadide Zeynep Dedeoğlu | Timing samples (AT-1) and active times (AT-4) by Işıkalp Karakaş; lap times (AT-2) by Nadide Zeynep Dedeoğlu |
 | 6. Issues Found | Çınar Aktaş | Collected issues with cause and proposed solution |
 | 7. Analysis | Çınar Aktaş | Overall analysis as QA lead |
 | 8. Logs and Outputs | Çınar Aktaş | `npm test` output, server log, SQL outputs |
@@ -47,6 +47,7 @@
 | 0.2 | 29/11/2026 | 3 (AT-4 row), 4.4, 5 (AT-4 rows), 6 (I-AT4-1), 8 (AT-4 files) | Results of the AT-4 run on commit `6a634ad`, with evidence, active times, the issue found, and the AT-4 logs | Işıkalp Karakaş |
 | 0.3 | 29/11/2026 | 3 (AT-3 row), 4.3, 6 (AT3-I2, AT3-I3, SCR-I1), 8 (AT-3 and screenshot files) | Results of the AT-3 run on commit `a229f05`, with evidence and the issues found | Nildeniz Efe |
 | 0.4 | 29/11/2026 | 2, 8 | Test environment of each test; Section 8 points to the existing evidence files, `npm test` output and deployment log added | Nildeniz Efe |
+| 0.5 | 29/11/2026 | Task Matrix (4.1, 5), 2 (AT-1 row), 3 (AT-1 row), 4.1, 5 (AT-1 samples), 8 (AT-1 files) | Results of the AT-1 run on commit `4234cf8`, with the ten timing samples and evidence; AT-1 run by Işıkalp Karakaş in place of Delfin Kütükçü | Işıkalp Karakaş |
 
 ---
 
@@ -68,7 +69,7 @@ The four tests were run by different testers on local builds of `main` (Deployme
 
 | Test | Tested commit | Date | Machine and versions | Client |
 | :--- | :--- | :--- | :--- | :--- |
-| AT-1 | recorded by the tester in Section 4.1 | | | |
+| AT-1 | `4234cf8` | 29/11/2026, about 18:20 to 19:06 | macOS, Chrome (normal, incognito, and guest window) | Vite (`npm run dev`) |
 | AT-2 | recorded by the tester in Section 4.2 | | | |
 | AT-3 | `a229f05` (repeated on `e791e67`) | 29/11/2026 | Linux x86_64, Node.js 22, PostgreSQL 16, Chrome 153 | built, served by the server at `http://localhost:3000` |
 | AT-4 | `6a634ad` (server built from `6ecc22d`, same `server/` code) | 29/11/2026, 16:05 to 17:30 | macOS, Chrome, DBeaver for SQL | Vite (`npm run dev`) |
@@ -78,7 +79,7 @@ The four tests were run by different testers on local builds of `main` (Deployme
 
 | Test | Scenario | Tester | Steps passed | Result | Issues |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| AT-1 | Interact in Library | Delfin Kütükcü | TODO / 15 | TODO (Pass / Fail) | TODO |
+| AT-1 | Interact in Library | Işıkalp Karakaş (in place of Delfin Kütükçü) | 15 / 15 | Pass | none (timing notes T-1, T-2) |
 | AT-2 | Manage Study Timer | Nadide Zeynep Dedeoğlu | TODO / 12 | TODO (Pass / Fail) | TODO |
 | AT-3 | Buy Items in Virtual Store | Nildeniz Efe | 10 / 10 | Pass | AT3-I2, AT3-I3 (minor, not failures) |
 | AT-4 | Calculate Points & Unlock Tiers | Işıkalp Karakaş | 6 / 7 | Fail (only step 2: missing note) | I-AT4-1 |
@@ -92,25 +93,33 @@ How to fill: write what you saw in *Observed result*, then `Pass` or `Fail`, and
 
 ### 4.1 AT-1: Interact in Library
 
-**Tester:** Delfin Kütükcü · **Code owner:** Delfin Kütükcü · **Date:** TODO · **Result:** TODO
+**Tester:** Işıkalp Karakaş (in place of Delfin Kütükçü, who was away on the test day) · **Code owners:** Delfin Kütükçü (`LibraryRoom`, library socket events), Işıkalp Karakaş (library screen `SeatGrid`, `useLibraryRoom`), Çınar Aktaş (chat server `chatHandlers.ts`), Nildeniz Efe (chat panel), Nadide Zeynep Dedeoğlu (study timer) · **Date:** 29/11/2026, about 18:20 to 19:06 · **Result:** Pass, 15 of 15 steps passed
+
+**How the test was run.** System test (acceptance level, validation) on a local build of commit `4234cf8` of `main` on one Mac: the server was started with `npm run dev`, the client with `npm run dev` (Vite), and the three users used three Chrome windows with separate storage: A a normal window, B an incognito window, C a guest window. DevTools was open on the Network tab (filter *Socket*) before the users logged in. The accounts `atest_reader_a`, `atest_reader_b`, and `atest_reader_c` were registered through the application before step 1. The timing samples were read from the *Messages* list of each window's WebSocket connection (Section 5, `evidence/ws-at1-*.jpg`).
 
 | Step | Expected result (short) | Observed result | Pass / Fail | Evidence | Issue |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | The library cannot be joined (for example, the login page is shown) | | | | |
-| 2 | Each client shows six tables with four seats each | | | | |
-| 3 | A's avatar appears on that seat with the status AVAILABLE on all three clients, and the seat is occupied | | | | |
-| 4 | B's avatar appears there with AVAILABLE on all clients; A and B see each other at adjacent tables | | | | |
-| 5 | C cannot take it: the seat cannot be selected, or C is told that it is not available | | | | |
-| 6 | C's avatar appears with AVAILABLE on all clients | | | | |
-| 7 | A's status changes to STUDYING on B and C | | | | |
-| 8 | A's status changes to IDLE (PAUSED) on B and C | | | | |
-| 9 | Both appear as chat bubbles above A's avatar on B and C | | | | |
-| 10 | It appears above B's avatar on A and C | | | | |
-| 11 | The message is not sent: the input stops at 140 characters, or an error is shown | | | | |
-| 12 | A and B see the text exactly as typed; no dialog opens and no script runs | | | | |
-| 13 | No voice or video controls exist, and the browser never asks for microphone or camera access | | | | |
-| 14 | C's seat becomes empty and C's avatar disappears on A and B | | | | |
-| 15 | Every sample is 200 ms or less | | | | |
+| 1 | The library cannot be joined (for example, the login page is shown) | In C's window, not logged in, `localhost:5173/#/library` showed the login page; C's DevTools showed no WebSocket connection | Pass | `evidence/at1-step01-no-login.jpg` | |
+| 2 | Each client shows six tables with four seats each | All three windows show "Ground-floor library" with six tables of four seats; all 24 seats empty in every window | Pass | `evidence/at1-step02-grid.jpg` | |
+| 3 | A's avatar appears on that seat with the status AVAILABLE on all three clients, and the seat is occupied | A took seat 1 at Table 1: A sees "You, AVAILABLE"; B and C see atest_reader_a, AVAILABLE on the same seat. Sample 1: 2 ms | Pass | `evidence/at1-step03-a-seated.jpg` | |
+| 4 | B's avatar appears there with AVAILABLE on all clients; A and B see each other at adjacent tables | B took seat 5 at Table 2: all three windows show B, AVAILABLE, next to A's table. Sample 2: 1 ms | Pass | `evidence/at1-step04-b-seated.jpg` | |
+| 5 | C cannot take it: the seat cannot be selected, or C is told that it is not available | C clicked A's seat: nothing happened (an occupied seat is not a button); A stayed on the seat and the views of A and B did not change | Pass | `evidence/at1-step05-occupied-seat.jpg` | |
+| 6 | C's avatar appears with AVAILABLE on all clients | C took seat 6 at Table 2: all three windows show C, AVAILABLE. Repeated at 19:05 with C's DevTools open (note T-2). Sample 3: see note T-1 | Pass | `evidence/at1-step06-c-seated.jpg`, `evidence/at1-step06-repeat-c-seated.jpg` | |
+| 7 | A's status changes to STUDYING on B and C | A's timer RUNNING; B and C show A as STUDYING. Sample 4: 2 ms | Pass | `evidence/at1-step07-a-studying.jpg` | |
+| 8 | A's status changes to IDLE (PAUSED) on B and C | A's timer PAUSED (00:37); B and C show A as IDLE (PAUSED). Sample 5: 2 ms | Pass | `evidence/at1-step08-a-paused.jpg` | |
+| 9 | Both appear as chat bubbles above A's avatar on B and C | "Hello from A" and 👍 reached B and C (`chat:new` frames) and were shown above A's avatar one after the other: the emoji bubble replaced the text bubble 1.4 s later (one bubble per avatar, as in the wireframe). Both are in the chat list. Samples 6 and 7: 3 ms and 2 ms | Pass | `evidence/at1-step09-chat-bubbles.jpg`, `evidence/ws-at1-B-1.jpg` | |
+| 10 | It appears above B's avatar on A and C | B's message of exactly 140 characters appeared above B's avatar on A and C (the bubble shows three lines and "…"; the full text is in the chat list). Sample 8: 1 ms | Pass | `evidence/at1-step10-140-characters.jpg` | |
+| 11 | The message is not sent: the input stops at 140 characters, or an error is shown | The pasted 141 characters stopped at 140 in the input field (counter "140 / 140"); the message was not sent, and A's frames contain no second message from B | Pass | `evidence/at1-step11-141-characters.jpg`, `evidence/ws-at1-A-2.jpg` | |
+| 12 | A and B see the text exactly as typed; no dialog opens and no script runs | A and B show `<script>alert('xss')</script>` as plain text above C's avatar and in the chat list; no dialog opened. Repeated at 19:05 (note T-2). Sample 9: see note T-1 | Pass | `evidence/at1-step12-script-as-text.jpg`, `evidence/at1-step12-repeat-script.jpg` | |
+| 13 | No voice or video controls exist, and the browser never asks for microphone or camera access | The chat panel has only a text field, a Send button, and five emoji buttons, with the line "No voice or video controls."; no microphone or camera prompt appeared during the test | Pass | `evidence/at1-step13-no-voice-video.jpg` | |
+| 14 | C's seat becomes empty and C's avatar disappears on A and B | C opened the store: C's seat is empty and C's avatar is gone on A and B. Repeated at 19:06 (note T-2). Sample 10: see note T-1 | Pass | `evidence/at1-step14-c-left.jpg`, `evidence/at1-step14-repeat-c-left.jpg` | |
+| 15 | Every sample is 200 ms or less | The seven samples between A and B took 1 to 3 ms. For the three samples sent by C, C's own clock gives 20 ms (sample 3) and 6 ms (sample 9), and A and B received the update of sample 10 within 3 ms of each other (note T-1). All values are far below 200 ms | Pass | Section 5, `evidence/ws-at1-*.jpg`, `evidence/timing-at1.txt` | |
+
+**Notes**
+- **T-1 (timing method):** the Acceptance Tests document assumes that all three windows use one clock. Windows A and B do: sample 1 (A to B, 2 ms) and sample 2 (B to A, 1 ms) are both small and positive, so their clocks differ by less than 2 ms. The guest window C does not: its frame times are 12 to 17 ms later than A's for the same moment, so the differences "A received minus C sent" are negative (−16, −17, −12 ms) and cannot be used. For samples 3 and 9 the latency was therefore measured on C's own clock, from C's sent frame to the server's broadcast that C received back (20 ms and 6 ms); this includes the way back and is an upper bound for the delivery to A and B. For sample 10, C left the room and receives no update; A and B received it at 19:06:03.076 and 19:06:03.079. Using three Chrome profiles instead of a guest window may avoid the offset in a repeated run.
+- **T-2 (repetition of steps 6, 12, and 14):** C's DevTools was closed during the first run, so C's sent frames of steps 6, 12, and 14 were not recorded. After C's DevTools was reopened and C's page reloaded (A and B were not reloaded), C repeated the three steps at 19:05 to 19:06 with the same visible results; samples 3, 9, and 10 come from this repetition. An earlier repetition at 18:58 to 19:00 was made before C's new connection was recorded and is not used.
+- **Tester actions:** in step 9, A sent "Hello from A" and 👍 a second time (18:51:34 and 18:51:55); the samples use the first pair. A's timer was left paused after step 8, as in the test plan.
+- **Independence:** the tester wrote the library screen used in steps 2 to 9 and 14; the room logic, the chat, and the timer were written by other members.
 
 ### 4.2 AT-2: Manage Study Timer
 
@@ -187,7 +196,16 @@ Method and tables are in Appendix C of the Acceptance Tests document. Copy the r
 
 | Sample | Step | Sent by, time | Received by, time | Latency (ms) |
 | :--- | :--- | :--- | :--- | ---: |
-| 1 | 3 | | | |
+| 1 | 3 | A 18:46:21.640 (`seat:take`) | B 18:46:21.642 (`room:state`) | 2 |
+| 2 | 4 | B 18:47:07.198 (`seat:take`) | A 18:47:07.199 (`room:state`) | 1 |
+| 3 | 6 (repeated) | C 19:05:03.443 (`seat:take`, C's clock) | A 19:05:03.427, B 19:05:03.427; C 19:05:03.463 | 20 on C's clock (T-1) |
+| 4 | 7 | A 18:49:44.035 (`timer:start`) | B 18:49:44.037 (`room:state`) | 2 |
+| 5 | 8 | A 18:50:21.659 (`timer:pause`) | B 18:50:21.661 (`room:state`) | 2 |
+| 6 | 9 (text) | A 18:51:20.873 (`chat:message`) | B 18:51:20.876 (`chat:new`) | 3 |
+| 7 | 9 (emoji) | A 18:51:22.280 (`chat:emoji`) | B 18:51:22.282 (`chat:new`) | 2 |
+| 8 | 10 | B 18:52:57.419 (`chat:message`) | A 18:52:57.420 (`chat:new`) | 1 |
+| 9 | 12 (repeated) | C 19:05:36.713 (`chat:message`, C's clock) | A 19:05:36.696, B 19:05:36.696; C 19:05:36.719 | 6 on C's clock (T-1) |
+| 10 | 14 (repeated) | C 19:06:03.088 (`library:leave`, C's clock) | A 19:06:03.076, B 19:06:03.079 | A and B within 3 ms of each other (T-1) |
 
 **AT-2 and AT-4 lap times**
 
@@ -228,7 +246,8 @@ Every Fail in Section 4 gets one row. Write failures honestly; a clear cause and
 | Deployment log | `evidence/deployment-log.txt` | reference deployment from a clean clone (Deployment Plan, Section 8) |
 | SQL outputs (Appendix B.3 queries) | `test-results/at3/evidence/at3-run.log` (AT-3), `evidence/sql-at4.txt` (AT-4) | |
 | Screenshots | `test-results/at3/evidence/` (AT-3), `evidence/at4-*.jpg` (AT-4), `test-results/screenshots/` (key steps of AT-1, AT-2, AT-4) | |
-| WebSocket frames and timing samples (AT-1, AT-2) | added by the testers of AT-1 and AT-2 | |
+| WebSocket frames and timing samples (AT-1, AT-2) | `evidence/ws-at1-A-1.jpg`, `ws-at1-A-2.jpg`, `ws-at1-B-1.jpg`, `ws-at1-B-2.jpg`, `ws-at1-C.jpg`, `timing-at1.txt` (AT-1); AT-2 added by its tester | AT-1: *Messages* list of each window, filtered with `seat\|timer\|chat\|room\|library` |
+| AT-1 screenshots | `evidence/at1-step01-no-login.jpg` to `evidence/at1-step14-c-left.jpg`, and `at1-step06-repeat-c-seated.jpg`, `at1-step12-repeat-script.jpg`, `at1-step14-repeat-c-left.jpg` | one per step; the three repeated steps of note T-2 |
 | AT-4 SQL outputs | `evidence/sql-at4.txt` | steps 4 and 6, with the screenshots `at4-step4-users.jpg`, `at4-step4-sessions.jpg`, `at4-step6-sql.png` |
 | AT-4 server log | `evidence/server-at4.log` | server log of the test day; the AT-4 account is user 32 |
 | AT-4 screenshots | `evidence/at4-step0-start.jpg` to `evidence/at4-step7-npm-test.jpg` | one or two per step |
