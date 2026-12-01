@@ -1,0 +1,72 @@
+classDiagram
+    direction TB
+    class StudyTimer {
+        +userId: number
+        -currentState: TimerState
+        -accumulatedSec: number
+        -runStartedAtMs: number
+        -pausedCount: number
+        +setState(state: TimerState) void
+        +startTimer() void
+        +pauseTimer() void
+        +autoPauseTimer() void
+        +resumeTimer() void
+        +finishTimer(atMs?: number) StudySession
+        +getActiveDuration() number
+        +getPausedCount() number
+        +getSnapshot() TimerSnapshot
+    }
+    class TimerState {
+        <<interface>>
+        +name: TimerStateName
+        +start(timer: StudyTimer) void
+        +pause(timer: StudyTimer, isAuto?: boolean) void
+        +resume(timer: StudyTimer) void
+        +finish(timer: StudyTimer) void
+    }
+    class IdleState {
+        +name = IDLE
+        +start(timer: StudyTimer) void
+        +pause(timer: StudyTimer, isAuto?: boolean) void
+        +resume(timer: StudyTimer) void
+        +finish(timer: StudyTimer) void
+    }
+    class RunningState {
+        +name = RUNNING
+        +start(timer: StudyTimer) void
+        +pause(timer: StudyTimer, isAuto?: boolean) void
+        +resume(timer: StudyTimer) void
+        +finish(timer: StudyTimer) void
+    }
+    class PausedState {
+        +name = PAUSED
+        +start(timer: StudyTimer) void
+        +pause(timer: StudyTimer, isAuto?: boolean) void
+        +resume(timer: StudyTimer) void
+        +finish(timer: StudyTimer) void
+    }
+    class timerHandlers {
+        <<Socket.io handlers>>
+        +finishAndSave(userId: number, atMs?: number)
+    }
+    class PointService {
+        <<Service>>
+        +awardPoints(user: User, session: StudySession, pointsEarnedToday: number) PointResult
+    }
+    class SessionRepository {
+        <<interface>>
+        +saveFinishedSession(session: StudySession) SavedSession
+    }
+    class ReconnectionManager {
+        +onGraceExpired(handler) void
+    }
+    StudyTimer o-- TimerState : current state
+    TimerState <|.. IdleState
+    TimerState <|.. RunningState
+    TimerState <|.. PausedState
+    timerHandlers --> StudyTimer : one per user
+    timerHandlers ..> PointService : on finish
+    timerHandlers ..> SessionRepository : on finish
+    timerHandlers ..> ReconnectionManager : uses
+    note for StudyTimer "finishTimer() returns null in the Idle state.<br>With atMs the session ends at that moment (FR-15)."
+    note for ReconnectionManager "Use Case 1: 30 s grace period"
