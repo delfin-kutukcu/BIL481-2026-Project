@@ -26,7 +26,7 @@
 | 1 to 5. AT-3 run, results, issues, analysis | Nildeniz Efe | Ran AT-3 as an independent tester (the UC3 code was written by another member), recorded every step with its evidence |
 | 6. Browser compatibility (NFR-7) | Nildeniz Efe | Layout check of the store at 1280, 1440, and 1920 px; checklist for the other browsers |
 | 7. Logs and outputs | Nildeniz Efe | Screenshots, curl and SQL output, server log, `npm test` output |
-| 8. Repeatable test script | Nildeniz Efe | `docs/test-results/at3/run-at3.js` |
+| 8. Repeatable test script | Nildeniz Efe | `docs/PA-3-29-11-2026/test-results/at3/run-at3.js` |
 | Server entry point used by the test run | Nildeniz Efe | `server/src/app.ts`, `server/src/index.ts`, `server/tests/app.test.ts` (commits 8f6e0a3 to a229f05) |
 
 ---
@@ -44,7 +44,7 @@
 | Tested commit | `a229f05` on `main` |
 | Environment | Local build: server started with `npm start` (Node.js 22), client built with `npm run build` and served by the server at `http://localhost:3000`, PostgreSQL 16 created with `npm run db:reset` (8 seed items) |
 | Browser | Google Chrome 153 (desktop, 1280 × 860 px window) |
-| Execution | Every step of Section 4.3 in order, automated with `docs/test-results/at3/run-at3.js`: the store steps in the browser through the login page, the direct requests with `curl` as in Appendix B.5, and the checks with the SQL queries of Appendix B.3 |
+| Execution | Every step of Section 4.3 in order, automated with `docs/PA-3-29-11-2026/test-results/at3/run-at3.js`: the store steps in the browser through the login page, the direct requests with `curl` as in Appendix B.5, and the checks with the SQL queries of Appendix B.3 |
 | Test accounts | `atest_buyer_a` to `atest_buyer_e`, registered through `POST /api/auth/register`; balances set with Appendix B.2 |
 
 **Entry criteria (Section 2.4).** UC3 is merged into `main`; `npm test` was run on the tested commit with a test database (`TEST_DATABASE_URL`): **18 test suites, 179 tests, 0 failures** (Section 7.4); the database was initialized and seeded, and the test accounts existed before step 1.
@@ -125,7 +125,7 @@ Checklist for each further browser (same steps, any `atest_` account): the login
 
 ## 7. Logs and Outputs
 
-All files are in `docs/test-results/at3/evidence/`.
+All files are in `docs/PA-3-29-11-2026/test-results/at3/evidence/`.
 
 | File | Content |
 | :--- | :--- |
@@ -243,7 +243,7 @@ Tests:       179 passed, 179 total
 The script repeats Section 4.3 exactly and writes a new `evidence/` folder. It needs a running server with a seeded database, `psql`, Node.js, and Google Chrome.
 
 ```bash
-cd docs/test-results/at3
+cd docs/PA-3-29-11-2026/test-results/at3
 npm install
 DATABASE_URL=postgres://<user>:<password>@<host>:5432/<database> \
 BASE_URL=http://<demo address> \
