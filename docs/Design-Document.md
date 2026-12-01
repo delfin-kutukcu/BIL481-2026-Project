@@ -1,6 +1,6 @@
 # Design Document
 
-**Version 1.4 · 29/11/2026**
+**Version 1.5 · 01/12/2026**
 
 ## Table of Contents
 1. [Task Matrix](#task-matrix-design-document)
@@ -41,6 +41,7 @@
 | 1.2 | 19/11/2026 | Sections 3.1, 3.2 | UC1 and UC2 sequence diagrams added | Işıkalp Karakaş |
 | 1.3 | 21/11/2026 | Sections 2.3, 3.3 | UC3 class diagram and store interfaces updated to the implemented code: store repository, asynchronous `listItems()` and `buyItem()`, new `listInventory()` and `Inventory.getItems()`, numeric ids, `canPurchase()` result | Işıkalp Karakaş |
 | 1.4 | 29/11/2026 | Sections 2.1, 2.2, 2.3 | Status of the modules updated to the implementation on `main` for PA3 traceability: store, library, chat, timer, REST and Socket.io layer, database, authentication, server entry point, and client are implemented | Nildeniz Efe |
+| 1.5 | 01/12/2026 | Sections 3.1, 3.2 | UC1 and UC2 class, sequence, and state diagrams and their flows updated to the code on `main` and to the reconnection change (FR-15): `ReconnectionManager` with a 30 s grace period, `finishTimer(atMs?)`, `finishAndSave()`; class members and calls aligned with the implemented classes | Işıkalp Karakaş |
 
 ## 1. System Overview
 
@@ -255,62 +256,68 @@ The dashboard shows the weekly habit report (total hours, sessions, average sess
 ### 3.1 Use Case 1: Interact in Library
 
 **Requirement Mapping:** 
-This use case directly supports **FR-3** (library grid, seat occupancy, and avatar statuses), **FR-4** (taking an empty seat; occupied seats cannot be selected), and **FR-5** (chat functionality and emoji usage) from our Requirements Document.
+This use case directly supports **FR-3** (library grid, seat occupancy, and avatar statuses), **FR-4** (taking an empty seat; occupied seats cannot be selected), and **FR-5** (chat functionality and emoji usage) from our Requirements Document. The connection recovery of **FR-15** keeps the seat of a user whose connection drops for a grace period of 30 s.
   
 **UML Class Diagram:**
 
-<img src="images/uc1_UML.png" alt="Use Case 1 Observer Pattern UML" width="250">
+<img src="images/uc1_UML.png" alt="Use Case 1 Observer Pattern UML" width="750">
 
 **Design Pattern & Justification: Observer Pattern**
   
 We selected the Observer Pattern as the core architectural solution to handle real-time interactions within the virtual library. Based on our requirements, whenever a user performs a specific action (e.g., joins a desk, leaves the room, or sends a chat message), the screens of all other active users in that same room must be updated instantly without requiring manual page refreshes.
 
-In this design, `LibraryRoom` acts as the Concrete Subject. It maintains a dynamic list of connected `UserClient` objects, which act as the Observers. Instead of forcing each client to repeatedly request (poll) the server for new data—which would consume excessive bandwidth and cause lag—the `LibraryRoom` automatically pushes the updated `roomState` to all attached observers via the `notifyObservers()` method exactly when a change occurs. This creates a highly scalable, decoupled architecture that perfectly complements a WebSocket-based backend infrastructure for real-time gamified study environments.
+In this design, `LibraryRoom` acts as the Concrete Subject. It maintains a dynamic list of connected `UserClient` objects, which act as the Observers. Instead of forcing each client to repeatedly request (poll) the server for new data—which would consume excessive bandwidth and cause lag—the `LibraryRoom` automatically pushes the updated `roomState` to all attached observers via the `notifyObservers()` method exactly when a change occurs. `LibraryRoom` provides the subject operations (`attach()`, `detach()`, `notifyObservers()`) itself; a separate subject interface is not used because there is only one kind of room. The Socket.io handlers create one `UserClient` per connection, and `ReconnectionManager` tells them whether a user still has an open connection. This creates a highly scalable, decoupled architecture that perfectly complements a WebSocket-based backend infrastructure for real-time gamified study environments.
 
 **Interaction Flow (data flow and state changes):**
-1. The user opens the library. The client sends `library:join` over the authenticated Socket.io connection. `LibraryRoom.joinRoom(user)` adds the user to `activeUsers` and attaches the client as an observer.
+1. The user opens the library. The client sends `library:join` over the authenticated Socket.io connection. `LibraryRoom.joinRoom(user, client)` adds the user to `activeUsers` and attaches the client as an observer.
 2. `LibraryRoom` calls `notifyObservers()`, and the server pushes `room:state` (users, seats, statuses) to every connected client. Each `UserClient.update(roomState)` re-renders the grid (FR-3).
-3. **Taking a seat (FR-4):** the client sends `seat:take` with `{ seatId }`.
+3. **Taking a seat (FR-4):** the client sends `seat:take` with `{ seatId }`, and the server calls `LibraryRoom.takeSeat(userId, seatId)`.
    - **Seat empty:** the seat is marked occupied by the user, the avatar is shown on the seat with the status AVAILABLE, and the new `room:state` is pushed to all observers.
-   - **Seat occupied:** the request is rejected and the room state does not change.
-4. **Chat (FR-5):** the client sends `chat:message` (text) or `chat:emoji`. `LibraryRoom.receiveMessage(m)` handles it.
-   - **Text of at most 140 characters, or an emoji:** the server pushes `chat:new` to all observers, and each client shows a chat bubble above the sender's avatar.
-   - **Text longer than 140 characters:** the message is rejected and nothing is broadcast.
-5. The user leaves the library. The client sends `library:leave`; `LibraryRoom.leaveRoom(user)` removes the user and detaches the observer. The user's seat becomes empty, and the updated `room:state` is pushed to the remaining clients.
+   - **Seat occupied:** the request is rejected with `SEAT_OCCUPIED` and the room state does not change.
+4. **Chat (FR-5):** the client sends `chat:message` (text) or `chat:emoji`. The server checks the message and passes a valid one to `LibraryRoom.receiveMessage(userId, kind, content)`.
+   - **Text of at most 140 characters, or an emoji:** `LibraryRoom` pushes `chat:new` to all observers (`receiveChat(bubble)`), and each client shows a chat bubble above the sender's avatar.
+   - **Text longer than 140 characters:** the server rejects the message and nothing is broadcast.
+5. The user leaves the library. The client sends `library:leave`; `LibraryRoom.leaveRoom(userId)` removes the user and detaches the observer. The user's seat becomes empty at once, and the updated `room:state` is pushed to the remaining clients.
+6. **Connection drops (FR-15):** when a socket closes (for example the tab is closed or the network is lost), the server calls `ReconnectionManager.socketDisconnected(userId)`.
+   - **Another tab of the user is still open:** the server calls `leaveRoom(userId)` as in step 5.
+   - **It was the last open socket:** the server calls `LibraryRoom.detach(userId)`. The seat and the status are kept, no `room:state` is sent to the others, and a grace period of 30 s (`GRACE_PERIOD_MS`) starts.
+   - **The user reconnects within 30 s:** `socketConnected(userId)` returns `true` and cancels the grace period. The server sends `timer:state` (Use Case 2); the client sends `library:join`, and `joinRoom(user, client)` finds the user still in the room on the same seat, attaches the new client, and pushes `room:state`.
+   - **30 s pass without a reconnect:** the grace-expired handlers run. The timer handler finishes and saves a running or paused session at the moment of the disconnect (Use Case 2, step 7), and `leaveRoom(userId)` empties the seat and pushes `room:state` to the remaining clients.
 
-**State changes:** a seat changes between *empty* and *occupied*; the room's user list changes on join and leave. The status of a seated avatar follows the study timer (Use Case 2): AVAILABLE while the timer is idle, STUDYING while it is running, and IDLE (PAUSED) while it is paused. Every change is followed by one `room:state` push, so all clients show the same room without polling.
+**State changes:** a seat changes between *empty* and *occupied*; the room's user list changes on join and leave. The status of a seated avatar follows the study timer (Use Case 2): AVAILABLE while the timer is idle, STUDYING while it is running, and IDLE (PAUSED) while it is paused. Every change is followed by one `room:state` push, so all clients show the same room without polling. During the 30 s grace period after a connection drop, the seat stays occupied and the status does not change.
 
 **UML Sequence Diagram:**
 
-<img src="images/uc1_sequence.png" alt="Use Case 1 sequence diagram" width="450">
+<img src="images/uc1_sequence.png" alt="Use Case 1 sequence diagram" width="650">
 
 ### 3.2 Use Case 2: Manage Study Timer
 
 **Requirement Mapping:** 
-This use case directly supports **FR-6** (Timer state controls: start, pause, resume, finish, and active time calculation) and **FR-7** (Automatic pause when tab is hidden and paused count tracking) from our Requirements Document.
+This use case directly supports **FR-6** (Timer state controls: start, pause, resume, finish, and active time calculation) and **FR-7** (Automatic pause when tab is hidden and paused count tracking) from our Requirements Document. For **FR-15**, the timer state is kept during the 30 s grace period after a connection drop, and a session is finished automatically when the user does not come back.
 
 **UML Class Diagram:**
 
-<img src="images/uc2_UML.png" alt="Use Case 2 State Pattern UML" width="420">
+<img src="images/uc2_UML.png" alt="Use Case 2 State Pattern UML" width="900">
 
 **Design Pattern & Justification: State Pattern**
 We selected the **State Pattern** to manage the complex lifecycle and transition logic of the study timer. Initially, we considered applying the Strategy Pattern for this component. However, through architectural trade-off analysis, we concluded that while the Strategy Pattern is ideal for interchanging algorithms, our timer is fundamentally governed by strict behavioral boundaries and statuses (States: *Idle*, *Running*, *Paused*). For instance, an already running timer cannot be started again, and a paused timer cannot be paused twice.
 
-By implementing the State Pattern, we avoid fragile and monolithic if-else condition blocks. Instead, we encapsulate state-specific behaviors into individual classes (`IdleState`, `RunningState`, `PausedState`) that all implement the `TimerState` interface. The `StudyTimer` acts as the **Context**, delegating behavior to its `currentState` object. This architecture strictly enforces legal state transitions and demonstrates a precise application of structural design beyond basic algorithmic swaps. Crucially, when the timer transitions to a finished state (e.g., via a `finishTimer()` method), the session data is logged, active duration is computed (`getActiveDuration()`), and `PointService.awardPoints(user, session)` is invoked for every finished session; the 15-minute threshold of **FR-8** is checked inside the point strategy (Use Case 4), so shorter sessions are saved with 0 points.
+By implementing the State Pattern, we avoid fragile and monolithic if-else condition blocks. Instead, we encapsulate state-specific behaviors into individual classes (`IdleState`, `RunningState`, `PausedState`) that all implement the `TimerState` interface. The `StudyTimer` acts as the **Context**, delegating behavior to its `currentState` object. This architecture strictly enforces legal state transitions and demonstrates a precise application of structural design beyond basic algorithmic swaps. Crucially, when the timer is finished (`finishTimer(atMs?)`), it returns the finished `StudySession` with its active duration (`getActiveDuration()`), and the Socket.io handler (`finishAndSave()`) invokes `PointService.awardPoints(user, session)` for every finished session and saves it; the 15-minute threshold of **FR-8** is checked inside the point strategy (Use Case 4), so shorter sessions are saved with 0 points.
 
 **Timer Flow (data flow and state changes):**
 1. The seated user presses *Start*. The client sends `timer:start`; the server calls `StudyTimer.startTimer()` and the state changes from `IdleState` to `RunningState`. The avatar status changes from AVAILABLE to STUDYING.
 2. **Manual pause (FR-6):** the client sends `timer:pause`; the state changes to `PausedState`. `timer:resume` changes it back to `RunningState`.
-3. **Automatic pause (FR-7):** when the browser tab is hidden or minimized, the client sends `timer:autoPause`. The state changes to `PausedState`, `pausedCount` increases by 1, and the avatar status shown to other users changes to IDLE (PAUSED). When the tab becomes visible again, the client sends `timer:resume` and the timer continues without a user action. Only automatic pauses resume on their own; a timer that the user paused manually stays paused until the user presses *Resume*.
-4. After every change the server sends `timer:state` (current state and elapsed time) to the client. The same event is sent after a reconnect, so the timer is restored (FR-15).
-5. **Finish:** the user can finish from the running or the paused state. The client sends `timer:finish`. The server calls `StudyTimer.finishTimer()`, computes the active duration with `getActiveDuration()` (elapsed time minus paused time), calls `PointService.awardPoints(user, session)` (Use Case 4), and saves the session with its earned points. The result is returned with `session:result`.
-6. After the session is finished, the server releases the user's seat and pushes the updated `room:state` to all clients (Use Case 1).
+3. **Automatic pause (FR-7):** when the browser tab is hidden or minimized, the client sends `timer:autoPause`, and the server calls `StudyTimer.autoPauseTimer()`. The state changes to `PausedState`, `pausedCount` increases by 1, and the avatar status shown to other users changes to IDLE (PAUSED). When the tab becomes visible again, the client sends `timer:resume` and the timer continues without a user action. Only automatic pauses resume on their own; a timer that the user paused manually stays paused until the user presses *Resume*.
+4. After every change the server sends `timer:state` (current state and elapsed time) to the client, and the avatar status is updated with `LibraryRoom.setStatus()`. When the connection drops, the timer state is kept for 30 s; the same event is sent after a reconnect, so the timer is restored (FR-15).
+5. **Finish:** the user can finish from the running or the paused state. The client sends `timer:finish`, and the server runs `finishAndSave(userId)`: it calls `StudyTimer.finishTimer()`, which computes the active duration with `getActiveDuration()` (elapsed time minus paused time) and returns the session, calls `PointService.awardPoints(user, session)` (Use Case 4), and saves the session with its earned points (`SessionRepository.saveFinishedSession()`). The result is returned with `session:result`.
+6. After the session is finished, the server releases the user's seat (`LibraryRoom.releaseSeat()`) and pushes the updated `room:state` to all clients (Use Case 1).
+7. **Grace period expired (FR-15):** when the user does not reconnect within 30 s (Use Case 1, step 6), the server runs `finishAndSave(userId, disconnectedAtMs)`. `finishTimer(disconnectedAtMs)` ends the session at the moment of the disconnect, so the time while disconnected is not counted (NFR-2, risk R4); points are awarded, the session is saved, and the seat is released as in steps 5 and 6. If the timer is idle, nothing is saved.
 
 The server keeps the authoritative timer state; the client only sends control events and never a duration (NFR-2, risk R4). Calls that are not legal in the current state (for example `start` while running, or `pause` while paused) are handled by the state object and do not change the timer.
 
 **UML Sequence Diagram:**
 
-<img src="images/uc2_sequence.png" alt="Use Case 2 sequence diagram" width="550">
+<img src="images/uc2_sequence.png" alt="Use Case 2 sequence diagram" width="700">
 
 **Timer State Diagram:**
 

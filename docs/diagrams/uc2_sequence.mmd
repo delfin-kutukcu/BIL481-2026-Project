@@ -1,0 +1,68 @@
+sequenceDiagram
+    autonumber
+    actor U as Student
+    participant C as Client (React)
+    participant S as Server<br/>(Socket.io handlers)
+    participant T as StudyTimer<br/>«Context»
+    participant R as ReconnectionManager<br/>(Use Case 1)
+    participant P as PointService<br/>(Use Case 4)
+    participant D as SessionRepository<br/>(PostgreSQL)
+    participant L as LibraryRoom<br/>(Use Case 1)
+
+    U->>C: Press Start<br/>(seated user)
+    C->>S: timer:start
+    S->>T: startTimer()
+    Note over T: IdleState → RunningState
+    S-->>C: timer:state
+    S->>L: setStatus(userId, STUDYING)<br/>(room:state to all clients)
+
+    opt Manual pause (FR-6)
+        U->>C: Press Pause
+        C->>S: timer:pause
+        S->>T: pauseTimer()
+        Note over T: RunningState → PausedState
+        S-->>C: timer:state
+        S->>L: setStatus(userId, IDLE (PAUSED))
+        U->>C: Press Resume
+        C->>S: timer:resume
+        S->>T: resumeTimer()
+        Note over T: PausedState → RunningState
+        S-->>C: timer:state
+        S->>L: setStatus(userId, STUDYING)
+    end
+
+    opt Automatic pause (FR-7)
+        C->>C: browser tab hidden
+        C->>S: timer:autoPause
+        S->>T: autoPauseTimer()<br/>pausedCount + 1
+        Note over T: RunningState → PausedState
+        S-->>C: timer:state
+        S->>L: setStatus(userId, IDLE (PAUSED))
+        C->>C: tab visible again<br/>(resumes automatically)
+        C->>S: timer:resume
+        S->>T: resumeTimer()
+        Note over T: PausedState → RunningState
+        S-->>C: timer:state
+        S->>L: setStatus(userId, STUDYING)
+    end
+
+    alt Student presses Finish (from Running or Paused)
+        U->>C: Press Finish
+        C->>S: timer:finish
+        S->>S: finishAndSave(userId)
+    else Grace period expired (FR-15): no reconnect within 30 s
+        R->>S: grace expired (userId, disconnectedAtMs)
+        S->>S: finishAndSave(userId, disconnectedAtMs)
+    end
+    S->>T: finishTimer(atMs?)
+    T->>T: getActiveDuration()<br/>= elapsed − paused time<br/>(until atMs if it is given)
+    T-->>S: StudySession<br/>(null in the Idle state: nothing is saved)
+    S->>P: awardPoints(user, session)
+    P-->>S: PointResult
+    S->>D: saveFinishedSession(session)
+    D-->>S: SavedSession
+    opt Finished by the student (connected)
+        S-->>C: timer:state, session:result (PointResult)
+    end
+    S->>L: releaseSeat(userId)<br/>(room:state to all clients)
+    Note over C,S: After every change and after a reconnect,<br/>the server sends timer:state (FR-15).<br/>A call that is illegal in the current state<br/>(start while running, pause while paused)<br/>changes nothing.

@@ -1,0 +1,53 @@
+classDiagram
+    direction TB
+    class RoomObserver {
+        <<interface>>
+        +userId: number
+        +update(roomState: RoomState) void
+        +receiveChat(bubble: ChatBubble) void
+    }
+    class LibraryRoom {
+        -activeUsers: Map~number, RoomUser~
+        -observers: Map~number, RoomObserver~
+        -seats: Map~number, number~
+        +joinRoom(user: LibraryUser, observer: RoomObserver) void
+        +leaveRoom(userId: number) void
+        +takeSeat(userId: number, seatId: number) RoomResult
+        +releaseSeat(userId: number) void
+        +setStatus(userId: number, status: AvatarStatus) void
+        +receiveMessage(userId: number, kind, content: string) RoomResult
+        +getRoomState() RoomState
+        +isInRoom(userId: number) boolean
+        +attach(observer: RoomObserver) void
+        +detach(userId: number) void
+        +notifyObservers() void
+    }
+    class UserClient {
+        +userId: number
+        -socket: EmittingSocket
+        +update(roomState: RoomState) void
+        +receiveChat(bubble: ChatBubble) void
+    }
+    class libraryHandlers {
+        <<Socket.io handlers>>
+        library:join
+        library:leave
+        seat:take
+        disconnect
+    }
+    class ReconnectionManager {
+        -liveSockets: Map~userId, number~
+        -pending: Map~userId, PendingGrace~
+        +socketConnected(userId: number) boolean
+        +socketDisconnected(userId: number) void
+        +isConnected(userId: number) boolean
+        +isInGracePeriod(userId: number) boolean
+        +onGraceExpired(handler) void
+        +close() void
+    }
+    LibraryRoom "1" o-- "*" RoomObserver : notifies
+    RoomObserver <|.. UserClient
+    libraryHandlers ..> UserClient : creates
+    libraryHandlers ..> LibraryRoom : uses
+    libraryHandlers ..> ReconnectionManager : uses
+    note for ReconnectionManager "GRACE_PERIOD_MS = 30000 (30 s)<br>handler: (userId, disconnectedAtMs) => void"

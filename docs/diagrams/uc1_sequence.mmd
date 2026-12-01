@@ -1,0 +1,81 @@
+sequenceDiagram
+    autonumber
+    actor U as Student
+    participant C as Client (React)<br/>UserClient «Observer»
+    participant S as Server<br/>(Socket.io handlers)
+    participant R as ReconnectionManager
+    participant L as LibraryRoom<br/>«Subject»
+    participant O as Other clients<br/>UserClient «Observer»
+
+    Note over C,S: Authenticated Socket.io connection
+    U->>C: Open the library
+    C->>S: library:join
+    S->>L: joinRoom(user, client)
+    L->>L: add user to activeUsers,<br/>attach(client)
+    L->>L: notifyObservers()
+    L-->>C: room:state → update(roomState)
+    L-->>O: room:state → update(roomState)
+    Note over C,O: Every client re-renders the library grid (FR-3)
+
+    U->>C: Click a seat
+    C->>S: seat:take { seatId }
+    S->>L: takeSeat(userId, seatId)
+    alt Seat is empty (FR-4)
+        L->>L: mark seat occupied,<br/>avatar status AVAILABLE
+        L->>L: notifyObservers()
+        L-->>C: room:state → update(roomState)
+        L-->>O: room:state → update(roomState)
+    else Seat is occupied
+        L-->>S: SEAT_OCCUPIED
+        Note over S,L: Request rejected,<br/>room state unchanged
+    end
+
+    U->>C: Send a message or an emoji
+    C->>S: chat:message / chat:emoji
+    alt Text of at most 140 characters, or an emoji (FR-5)
+        S->>L: receiveMessage(userId, kind, content)
+        L-->>C: chat:new → receiveChat(bubble)
+        L-->>O: chat:new → receiveChat(bubble)
+        Note over C,O: Chat bubble above the sender's avatar
+    else Text longer than 140 characters
+        Note over S,L: Message rejected by the server,<br/>nothing broadcast
+    end
+
+    U->>C: Leave the library
+    C->>S: library:leave
+    S->>L: leaveRoom(userId)
+    L->>L: remove user, detach(userId),<br/>seat becomes empty
+    L->>L: notifyObservers()
+    L-->>O: room:state → update(roomState)
+
+    Note over C,O: Connection drops (FR-15): tab closed or network lost
+    C --x S: disconnect (no message)
+    S->>R: socketDisconnected(userId)
+    alt Last open socket of the user
+        S->>L: detach(userId)
+        Note over L: Seat and status are kept,<br/>no room:state to the others
+        R->>R: start the 30 s grace period
+        alt Reconnects within 30 s
+            C->>S: new connection
+            S->>R: socketConnected(userId)
+            R-->>S: true (grace period cancelled)
+            S-->>C: timer:state (timer restored, Use Case 2)
+            C->>S: library:join
+            S->>L: joinRoom(user, client)
+            L->>L: user already in the room, same seat,<br/>attach(client)
+            L->>L: notifyObservers()
+            L-->>C: room:state → update(roomState)
+            L-->>O: room:state → update(roomState)
+        else 30 s pass without a reconnect
+            R->>S: grace expired (userId, disconnectedAtMs)
+            S->>S: finishAndSave(userId, disconnectedAtMs)<br/>(Use Case 2, nothing is saved if the timer is idle)
+            S->>L: leaveRoom(userId)
+            L->>L: remove user, seat becomes empty
+            L->>L: notifyObservers()
+            L-->>O: room:state → update(roomState)
+        end
+    else Another tab of the user is still open
+        S->>L: leaveRoom(userId)
+        L->>L: notifyObservers()
+        L-->>O: room:state → update(roomState)
+    end
