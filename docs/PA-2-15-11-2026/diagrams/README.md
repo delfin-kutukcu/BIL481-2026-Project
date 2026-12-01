@@ -1,6 +1,6 @@
 # Diagram sources
 
-Mermaid sources of the UC1 and UC2 diagrams in `docs/images/` (Design Document, Sections 3.1 and 3.2).
+Mermaid sources of the UC1 and UC2 diagrams in `docs/PA-2-15-11-2026/images/` (Design Document, Sections 3.1 and 3.2).
 
 | Source | Image |
 | :--- | :--- |

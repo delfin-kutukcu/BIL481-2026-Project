@@ -34,7 +34,7 @@
 | 6. Requirements Verified Outside the Acceptance Tests | Işıkalp Karakaş | Out-of-scope parts and where they are verified |
 | Appendices A to C | Işıkalp Karakaş | Traceability matrix, test data and SQL checks, result template |
 | Review and integration | Delfin Kütükçü | Review of the document against Requirements and Design Document 3.1; UC1 server implementation (LibraryRoom, library socket events) that AT-1 verifies (PR #11) |
-| Appendix A: traceability; review of AT-3 | Nildeniz Efe | Updated the implementation column of Appendix A to the code on `main` (all rows); checked AT-3 (Section 4.3, Appendix B.2, B.3, B.5) against the implementation by running it (results in `docs/test-results/AT-3-Store.md`) |
+| Appendix A: traceability; review of AT-3 | Nildeniz Efe | Updated the implementation column of Appendix A to the code on `main` (all rows); checked AT-3 (Section 4.3, Appendix B.2, B.3, B.5) against the implementation by running it (results in `docs/PA-3-29-11-2026/test-results/AT-3-Store.md`) |
 
 ## Change Record
 

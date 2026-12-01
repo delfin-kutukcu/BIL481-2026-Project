@@ -77,7 +77,7 @@ By the end of the project we want to:
 
 | # | Deliverable | Description |
 | :--- | :--- | :--- |
-| **D1** | Concept Notes | Initial proposal from Assignment 0 (kept in docs/). |
+| **D1** | Concept Notes | Initial proposal from Assignment 0 (kept in docs/PA-0-11-10-2026/). |
 | **D2** | Project Definition Document | This document. |
 | **D3** | Requirements Document | Functional and non-functional requirements. |
 | **D4** | Project Plan Document | Phases, timeline, effort estimates, task assignments. |

@@ -2,7 +2,7 @@
 -- StudyLoft - store catalogue (seed data)
 -- Task 21 (Sprint 1). Run with: npm run db:seed
 --
--- The eight items shown in the store wireframe (docs/images/wf_store.png):
+-- The eight items shown in the store wireframe (docs/PA-2-15-11-2026/images/wf_store.png):
 -- name, cost, and tier come from the wireframe. Grid sizes of the desk,
 -- bookshelf, and lamp come from the apartment wireframe (wf_apartment.png);
 -- the other sizes and the clothing slots were decided by the team.

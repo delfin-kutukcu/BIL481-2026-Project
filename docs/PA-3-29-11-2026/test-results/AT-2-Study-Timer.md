@@ -103,7 +103,7 @@ No blocking defects occurred during the AT-2 test run. The following minor obser
 
 ## 7. Logs and Outputs
 
-All evidence files are stored in `docs/test-results/at2/evidence/`.
+All evidence files are stored in `docs/PA-3-29-11-2026/test-results/at2/evidence/`.
 
 ### 7.1 PostgreSQL `study_sessions` Verification
 
