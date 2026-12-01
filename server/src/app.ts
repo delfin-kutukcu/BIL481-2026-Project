@@ -12,6 +12,8 @@ import { PointService } from './points/PointService';
 import { createApiRouter } from './routes/apiRouter';
 import { registerChatHandlers } from './sockets/chatHandlers';
 import { registerLibraryHandlers } from './sockets/libraryHandlers';
+import { GRACE_PERIOD_MS, ReconnectionManager } from './sockets/ReconnectionManager';
+import { registerReconnectionHandlers } from './sockets/reconnectionHandlers';
 import { socketAuth } from './sockets/socketAuth';
 import { registerTimerHandlers } from './sockets/timerHandlers';
 import type { StoreService } from './store/StoreService';
@@ -28,6 +30,8 @@ export interface AppDependencies {
   clientDir?: string;
   /** Writes one line per REST request (default: console.log). Pass () => {} to keep tests quiet. */
   log?: (line: string) => void;
+  /** Grace period after a dropped connection (FR-15). Default 30 s; tests pass a shorter one. */
+  graceMs?: number;
 }
 
 export interface StudyLoftApp {
@@ -35,6 +39,7 @@ export interface StudyLoftApp {
   httpServer: HttpServer;
   io: Server;
   room: LibraryRoom;
+  presence: ReconnectionManager;
 }
 
 /**
@@ -80,16 +85,30 @@ export function createApp(deps: AppDependencies): StudyLoftApp {
   const httpServer = createServer(app);
   const io = new Server(httpServer);
   const room = new LibraryRoom();
+  const presence = new ReconnectionManager(deps.graceMs ?? GRACE_PERIOD_MS);
 
   // Every WebSocket connection needs a valid login token (NFR-3, AC-1.11).
   io.use(socketAuth(deps.tokens));
-  registerLibraryHandlers(io, room);
+  // FR-15: must be registered first, so that the open-socket count is up to date
+  // when the other handlers react to a disconnect (see reconnectionHandlers.ts).
+  registerReconnectionHandlers(io, presence);
+  registerLibraryHandlers(io, room, presence);
   registerChatHandlers(io, room);
   registerTimerHandlers(io, {
     room,
     pointService: deps.pointService ?? new PointService(),
     users: deps.users,
     sessions: deps.sessions,
+    presence,
+    log,
+  });
+
+  // FR-15: nobody came back within the grace period, so the user leaves the library.
+  // registerTimerHandlers has already registered its own handler, which finishes and saves
+  // the session at the moment of the disconnect (decision A) before this one runs.
+  presence.onGraceExpired((userId) => {
+    log(`[socket] grace period ended user=${userId}, leaving the library`);
+    room.leaveRoom(userId);
   });
 
   io.on('connection', (socket) => {
@@ -98,5 +117,5 @@ export function createApp(deps: AppDependencies): StudyLoftApp {
     socket.on('disconnect', (reason) => log(`[socket] disconnected user=${userId} reason=${reason}`));
   });
 
-  return { app, httpServer, io, room };
+  return { app, httpServer, io, room, presence };
 }

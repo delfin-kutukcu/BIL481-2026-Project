@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useAuth } from './auth/AuthContext';
+import { RECONNECTION_OPTIONS } from './reconnection';
 
 interface SocketValue {
   /** The Socket.io connection of the logged-in user, or null before login. */
@@ -15,7 +16,9 @@ const SocketContext = createContext<SocketValue>({ socket: null, connected: fals
  * One authenticated Socket.io connection for the whole client (NFR-3, AC-1.11).
  * It is opened after login with the login token and closed at logout. The
  * server rejects a connection without a valid token with the error UNAUTHORIZED;
- * the user is then logged out. Socket.io reconnects automatically after a drop.
+ * the user is then logged out. Socket.io reconnects automatically after a drop,
+ * with the exponential backoff of RECONNECTION_OPTIONS (FR-15); while it does,
+ * `connected` is false and the library shows the "Reconnecting…" banner.
  *
  * The library screen and the timer use it like this:
  *   const { socket } = useSocket();
@@ -37,7 +40,8 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       return;
     }
     // No address: the same address as the page; Vite forwards /socket.io to the server.
-    const socket = io({ auth: { token } });
+    // Before FR-15: io({ auth: { token } }) with the same backoff as Socket.io defaults.
+    const socket = io({ auth: { token }, ...RECONNECTION_OPTIONS });
     setValue({ socket, connected: false });
     socket.on('connect', () => setValue({ socket, connected: true }));
     socket.on('disconnect', () => setValue({ socket, connected: false }));
