@@ -1,6 +1,6 @@
 # Design Document
 
-**Version 1.5 · 01/12/2026**
+**Version 1.6 · 01/12/2026**
 
 ## Table of Contents
 1. [Task Matrix](#task-matrix-design-document)
@@ -42,6 +42,7 @@
 | 1.3 | 21/11/2026 | Sections 2.3, 3.3 | UC3 class diagram and store interfaces updated to the implemented code: store repository, asynchronous `listItems()` and `buyItem()`, new `listInventory()` and `Inventory.getItems()`, numeric ids, `canPurchase()` result | Işıkalp Karakaş |
 | 1.4 | 29/11/2026 | Sections 2.1, 2.2, 2.3 | Status of the modules updated to the implementation on `main` for PA3 traceability: store, library, chat, timer, REST and Socket.io layer, database, authentication, server entry point, and client are implemented | Nildeniz Efe |
 | 1.5 | 01/12/2026 | Sections 3.1, 3.2 | UC1 and UC2 class, sequence, and state diagrams and their flows updated to the code on `main` and to the reconnection change (FR-15): `ReconnectionManager` with a 30 s grace period, `finishTimer(atMs?)`, `finishAndSave()`; class members and calls aligned with the implemented classes | Işıkalp Karakaş |
+| 1.6 | 01/12/2026 | Section 3.1 | UC1 diagrams and step 6 checked against the merged reconnection code (PR #28): `reconnectionHandlers` (reports every socket to `ReconnectionManager`), the `isConnected(userId)` check of `libraryHandlers`, and the grace-expired handler in `app.ts` added | Işıkalp Karakaş |
 
 ## 1. System Overview
 
@@ -266,7 +267,7 @@ This use case directly supports **FR-3** (library grid, seat occupancy, and avat
   
 We selected the Observer Pattern as the core architectural solution to handle real-time interactions within the virtual library. Based on our requirements, whenever a user performs a specific action (e.g., joins a desk, leaves the room, or sends a chat message), the screens of all other active users in that same room must be updated instantly without requiring manual page refreshes.
 
-In this design, `LibraryRoom` acts as the Concrete Subject. It maintains a dynamic list of connected `UserClient` objects, which act as the Observers. Instead of forcing each client to repeatedly request (poll) the server for new data—which would consume excessive bandwidth and cause lag—the `LibraryRoom` automatically pushes the updated `roomState` to all attached observers via the `notifyObservers()` method exactly when a change occurs. `LibraryRoom` provides the subject operations (`attach()`, `detach()`, `notifyObservers()`) itself; a separate subject interface is not used because there is only one kind of room. The Socket.io handlers create one `UserClient` per connection, and `ReconnectionManager` tells them whether a user still has an open connection. This creates a highly scalable, decoupled architecture that perfectly complements a WebSocket-based backend infrastructure for real-time gamified study environments.
+In this design, `LibraryRoom` acts as the Concrete Subject. It maintains a dynamic list of connected `UserClient` objects, which act as the Observers. Instead of forcing each client to repeatedly request (poll) the server for new data—which would consume excessive bandwidth and cause lag—the `LibraryRoom` automatically pushes the updated `roomState` to all attached observers via the `notifyObservers()` method exactly when a change occurs. `LibraryRoom` provides the subject operations (`attach()`, `detach()`, `notifyObservers()`) itself; a separate subject interface is not used because there is only one kind of room. The Socket.io handlers create one `UserClient` per connection. `reconnectionHandlers` reports every socket that opens or closes to `ReconnectionManager`, and `libraryHandlers` asks it whether a user still has an open connection (`isConnected(userId)`). This creates a highly scalable, decoupled architecture that perfectly complements a WebSocket-based backend infrastructure for real-time gamified study environments.
 
 **Interaction Flow (data flow and state changes):**
 1. The user opens the library. The client sends `library:join` over the authenticated Socket.io connection. `LibraryRoom.joinRoom(user, client)` adds the user to `activeUsers` and attaches the client as an observer.
@@ -278,11 +279,11 @@ In this design, `LibraryRoom` acts as the Concrete Subject. It maintains a dynam
    - **Text of at most 140 characters, or an emoji:** `LibraryRoom` pushes `chat:new` to all observers (`receiveChat(bubble)`), and each client shows a chat bubble above the sender's avatar.
    - **Text longer than 140 characters:** the server rejects the message and nothing is broadcast.
 5. The user leaves the library. The client sends `library:leave`; `LibraryRoom.leaveRoom(userId)` removes the user and detaches the observer. The user's seat becomes empty at once, and the updated `room:state` is pushed to the remaining clients.
-6. **Connection drops (FR-15):** when a socket closes (for example the tab is closed or the network is lost), the server calls `ReconnectionManager.socketDisconnected(userId)`.
-   - **Another tab of the user is still open:** the server calls `leaveRoom(userId)` as in step 5.
-   - **It was the last open socket:** the server calls `LibraryRoom.detach(userId)`. The seat and the status are kept, no `room:state` is sent to the others, and a grace period of 30 s (`GRACE_PERIOD_MS`) starts.
+6. **Connection drops (FR-15):** when a socket closes (for example the tab is closed or the network is lost), `reconnectionHandlers` calls `ReconnectionManager.socketDisconnected(userId)`; if it was the last open socket, the grace period starts. Then `libraryHandlers` checks `isConnected(userId)`.
+   - **Another tab of the user is still open** (`isConnected` is `true`): the server calls `leaveRoom(userId)` as in step 5.
+   - **It was the last open socket** (`isConnected` is `false`): the server calls `LibraryRoom.detach(userId)`. The seat and the status are kept, no `room:state` is sent to the others, and a grace period of 30 s (`GRACE_PERIOD_MS`) starts.
    - **The user reconnects within 30 s:** `socketConnected(userId)` returns `true` and cancels the grace period. The server sends `timer:state` (Use Case 2); the client sends `library:join`, and `joinRoom(user, client)` finds the user still in the room on the same seat, attaches the new client, and pushes `room:state`.
-   - **30 s pass without a reconnect:** the grace-expired handlers run. The timer handler finishes and saves a running or paused session at the moment of the disconnect (Use Case 2, step 7), and `leaveRoom(userId)` empties the seat and pushes `room:state` to the remaining clients.
+   - **30 s pass without a reconnect:** the grace-expired handlers run. The timer handler finishes and saves a running or paused session at the moment of the disconnect (Use Case 2, step 7), and the handler in `app.ts` calls `leaveRoom(userId)`, which empties the seat and pushes `room:state` to the remaining clients.
 
 **State changes:** a seat changes between *empty* and *occupied*; the room's user list changes on join and leave. The status of a seated avatar follows the study timer (Use Case 2): AVAILABLE while the timer is idle, STUDYING while it is running, and IDLE (PAUSED) while it is paused. Every change is followed by one `room:state` push, so all clients show the same room without polling. During the 30 s grace period after a connection drop, the seat stays occupied and the status does not change.
 
