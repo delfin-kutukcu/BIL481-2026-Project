@@ -49,15 +49,17 @@ sequenceDiagram
     L-->>O: room:state → update(roomState)
 
     Note over C,O: Connection drops (FR-15): tab closed or network lost
-    C --x S: disconnect (no message)
-    S->>R: socketDisconnected(userId)
-    alt Last open socket of the user
+    C --x S: connection lost (disconnect)
+    S->>R: socketDisconnected(userId)<br/>(reconnectionHandlers)
+    Note over R: If it was the last open socket,<br/>the 30 s grace period starts
+    S->>R: isConnected(userId)<br/>(libraryHandlers)
+    alt false: it was the last open socket of the user
+        R-->>S: false
         S->>L: detach(userId)
         Note over L: Seat and status are kept,<br/>no room:state to the others
-        R->>R: start the 30 s grace period
         alt Reconnects within 30 s
             C->>S: new connection
-            S->>R: socketConnected(userId)
+            S->>R: socketConnected(userId)<br/>(reconnectionHandlers)
             R-->>S: true (grace period cancelled)
             S-->>C: timer:state (timer restored, Use Case 2)
             C->>S: library:join
@@ -69,12 +71,13 @@ sequenceDiagram
         else 30 s pass without a reconnect
             R->>S: grace expired (userId, disconnectedAtMs)
             S->>S: finishAndSave(userId, disconnectedAtMs)<br/>(Use Case 2, nothing is saved if the timer is idle)
-            S->>L: leaveRoom(userId)
+            S->>L: leaveRoom(userId)<br/>(grace-expired handler in app.ts)
             L->>L: remove user, seat becomes empty
             L->>L: notifyObservers()
             L-->>O: room:state → update(roomState)
         end
-    else Another tab of the user is still open
+    else true: another tab of the user is still open
+        R-->>S: true
         S->>L: leaveRoom(userId)
         L->>L: notifyObservers()
         L-->>O: room:state → update(roomState)

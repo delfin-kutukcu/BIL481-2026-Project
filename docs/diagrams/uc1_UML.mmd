@@ -35,9 +35,15 @@ classDiagram
         seat:take
         disconnect
     }
+    class reconnectionHandlers {
+        <<Socket.io handlers>>
+        connection
+        disconnect
+    }
     class ReconnectionManager {
         -liveSockets: Map~userId, number~
         -pending: Map~userId, PendingGrace~
+        -handlers: GraceExpiredHandler[]
         +socketConnected(userId: number) boolean
         +socketDisconnected(userId: number) void
         +isConnected(userId: number) boolean
@@ -49,5 +55,6 @@ classDiagram
     RoomObserver <|.. UserClient
     libraryHandlers ..> UserClient : creates
     libraryHandlers ..> LibraryRoom : uses
-    libraryHandlers ..> ReconnectionManager : uses
+    libraryHandlers ..> ReconnectionManager : isConnected
+    reconnectionHandlers ..> ReconnectionManager : socketConnected / socketDisconnected
     note for ReconnectionManager "GRACE_PERIOD_MS = 30000 (30 s)<br>handler: (userId, disconnectedAtMs) => void"
