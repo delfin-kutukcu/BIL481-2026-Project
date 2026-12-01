@@ -7,6 +7,7 @@ import { User } from '../models/User';
 import { PointService } from '../points/PointService';
 import { StudyTimer } from '../timer/StudyTimer';
 import { TimerSnapshot } from '../timer/TimerState';
+import { ReconnectionManager } from './ReconnectionManager';
 import { SocketUser } from './socketAuth';
 
 export interface TimerHandlerDeps {
@@ -15,7 +16,26 @@ export interface TimerHandlerDeps {
   sessions: SessionRepository;
   pointService?: PointService;
   nowMs?: () => number;
+  /** FR-15: when given, a session left running by a user who does not come back is finished and saved. */
+  presence?: ReconnectionManager;
+  /** Writes one line when a session is finished after a dropped connection (default: console.log). */
+  log?: (line: string) => void;
 }
+
+/** session:result payload (PointResult plus the stored values). */
+export interface SessionResultPayload {
+  earnedPoints: number;
+  newBalance: number;
+  newTier: number;
+  tierUnlocked: boolean;
+  lifetimePoints: number;
+  activeDurationSec: number;
+  pausedCount: number;
+}
+
+type FinishOutcome =
+  | { ok: true; snapshot: TimerSnapshot; result: SessionResultPayload }
+  | { ok: false; error: 'TIMER_IDLE' | 'SAVE_FAILED' };
 
 type TimerAck = (res: { ok: true; timer: TimerSnapshot } | { ok: false; error: string }) => void;
 
@@ -33,6 +53,7 @@ function statusForTimer(state: TimerSnapshot['state']): AvatarStatus {
 export function registerTimerHandlers(io: Server, deps: TimerHandlerDeps): Map<number, StudyTimer> {
   const timers = new Map<number, StudyTimer>();
   const pointService = deps.pointService ?? new PointService();
+  const log = deps.log ?? ((line: string) => console.log(line));
 
   const getOrCreateTimer = (userId: number): StudyTimer => {
     let timer = timers.get(userId);
@@ -42,6 +63,56 @@ export function registerTimerHandlers(io: Server, deps: TimerHandlerDeps): Map<n
     }
     return timer;
   };
+
+  /**
+   * Finishes the user's timer, awards the points (UC4, FR-8), saves the session (FR-16)
+   * and frees the seat (Design 3.2 step 6, AC-2.8). Used by `timer:finish` and, with
+   * `atMs` = moment of the disconnect, by the end of the grace period (FR-15, decision A).
+   */
+  const finishAndSave = async (userId: number, atMs?: number): Promise<FinishOutcome> => {
+    const timer = getOrCreateTimer(userId);
+    const session = timer.finishTimer(atMs);
+    if (!session) {
+      return { ok: false, error: 'TIMER_IDLE' };
+    }
+    try {
+      const record = await deps.users.findById(userId);
+      const domainUser = new User(userId, record?.points ?? 0, record?.lifetimePoints ?? 0);
+      const earnedToday = await deps.sessions.pointsEarnedToday(userId);
+      const pointResult = pointService.awardPoints(domainUser, session, earnedToday);
+      const saved = await deps.sessions.saveFinishedSession(session);
+      pointResult.newBalance = saved.points;
+
+      // Design Document 3.2 step 6 & AC-2.8: oturum bitince koltuğu boşalt ve durumu AVAILABLE yap
+      deps.room.releaseSeat(userId);
+      return {
+        ok: true,
+        snapshot: timer.getSnapshot(),
+        result: {
+          ...pointResult,
+          lifetimePoints: saved.lifetimePoints,
+          activeDurationSec: session.activeDurationSec,
+          pausedCount: session.pausedCount,
+        },
+      };
+    } catch (err) {
+      console.error('Failed to finish study session:', err);
+      return { ok: false, error: 'SAVE_FAILED' };
+    }
+  };
+
+  // FR-15 (decision A): nobody came back within the grace period. A running or paused
+  // session is finished at the moment of the disconnect, so the offline time is not counted.
+  deps.presence?.onGraceExpired((userId, disconnectedAtMs) => {
+    void finishAndSave(userId, disconnectedAtMs).then((outcome) => {
+      if (outcome.ok) {
+        log(
+          `[timer] session of user=${userId} finished after a dropped connection: ` +
+            `${outcome.result.activeDurationSec} s, +${outcome.result.earnedPoints} points`,
+        );
+      }
+    });
+  });
 
   io.on('connection', (socket: Socket) => {
     const { user } = socket.data as SocketUser;
@@ -89,44 +160,18 @@ export function registerTimerHandlers(io: Server, deps: TimerHandlerDeps): Map<n
     });
 
     socket.on('timer:finish', async (ack?: TimerAck) => {
-      const session = timer.finishTimer();
-      if (!session) {
-        if (typeof ack === 'function') ack({ ok: false, error: 'TIMER_IDLE' });
+      // Before FR-15 this handler contained the whole finish-and-save code; it was moved
+      // unchanged into finishAndSave() above, so that the grace period can use it too.
+      const outcome = await finishAndSave(user.userId);
+      if (!outcome.ok) {
+        if (typeof ack === 'function') ack({ ok: false, error: outcome.error });
         return;
       }
-
-      try {
-        const record = await deps.users.findById(user.userId);
-        const domainUser = new User(
-          user.userId,
-          record?.points ?? 0,
-          record?.lifetimePoints ?? 0,
-        );
-        const earnedToday = await deps.sessions.pointsEarnedToday(user.userId);
-        const pointResult = pointService.awardPoints(domainUser, session, earnedToday);
-        const saved = await deps.sessions.saveFinishedSession(session);
-        pointResult.newBalance = saved.points;
-
-        // Design Document 3.2 step 6 & AC-2.8: oturum bitince koltuğu boşalt ve durumu AVAILABLE yap
-        deps.room.releaseSeat(user.userId);
-        const snapshot = timer.getSnapshot();
-        socket.emit('timer:state', snapshot);
-        if (typeof ack === 'function') {
-          ack({ ok: true, timer: snapshot });
-        }
-
-        socket.emit('session:result', {
-          ...pointResult,
-          lifetimePoints: saved.lifetimePoints,
-          activeDurationSec: session.activeDurationSec,
-          pausedCount: session.pausedCount,
-        });
-      } catch (err) {
-        console.error('Failed to finish study session:', err);
-        if (typeof ack === 'function') {
-          ack({ ok: false, error: 'SAVE_FAILED' });
-        }
+      socket.emit('timer:state', outcome.snapshot);
+      if (typeof ack === 'function') {
+        ack({ ok: true, timer: outcome.snapshot });
       }
+      socket.emit('session:result', outcome.result);
     });
   });
 

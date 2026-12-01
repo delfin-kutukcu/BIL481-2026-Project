@@ -71,10 +71,21 @@ export class StudyTimer {
   }
 
   /* Oturumu bitirir ve PointService.awardPoints() ile veritabanı kaydı için
-   * StudySession döndürür. Sayaç IDLE durumundaysa null */
-  finishTimer(): StudySession | null {
+   * StudySession döndürür. Sayaç IDLE durumundaysa null.
+   *
+   * FR-15 (Delta): `atMs` verilirse oturum "şimdi" yerine o anda bitmiş sayılır.
+   * Bağlantısı kopan ve 30 sn içinde dönmeyen kullanıcının oturumu kopma anında
+   * bitirilir; kopuk geçen süre aktif süreye eklenmez (risk R4). Parametre
+   * verilmezse davranış öncekiyle aynıdır. */
+  finishTimer(atMs?: number): StudySession | null {
     if (this.currentState instanceof IdleState) {
       return null;
+    }
+    const endMs = atMs ?? this.nowMs();
+    if (atMs !== undefined && this.runStartedAtMs !== null) {
+      // Çalışan bölümü bitiş anında kapat; RunningState.finish -> haltRun artık bir şey eklemez.
+      this.accumulatedSec += Math.max(0, (atMs - this.runStartedAtMs) / 1000);
+      this.runStartedAtMs = null;
     }
     this.currentState.finish(this);
     const activeDurationSec = Math.floor(this.accumulatedSec);
@@ -85,7 +96,7 @@ export class StudyTimer {
     this.runStartedAtMs = null;
     this.pausedCount = 0;
 
-    return new StudySession(0, this.userId, activeDurationSec, new Date(this.nowMs()), pausedCount, 0);
+    return new StudySession(0, this.userId, activeDurationSec, new Date(endMs), pausedCount, 0);
   }
 
   /** @internal RunningState'e geçerken durum sınıfları tarafından çağrılır */
