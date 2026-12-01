@@ -87,8 +87,8 @@ The reconnection feature (FR-15, task D-4, 22 h in the baseline) was implemented
 | :--- | :--- |
 | Decision | **Accepted** |
 | Date | 01/12/2026 |
-| Decided by | Project Manager, group informed in the messaging group on 01/12/2026 [TO CONFIRM: objections / agreement of the members] |
-| Recorded in | Project Plan Section 8 change log; GitHub issue with label `change-request` [TO ADD: issue number]; minutes of the next meeting |
+| Decided by | The group, by consensus: proposed by the Project Manager in the messaging group on 01/12/2026; all five members agreed |
+| Recorded in | Project Plan Section 8 change log; the pull request that adds this document (label `change-request`; GitHub Issues are disabled in the group repository, so the pull request takes the place of the issue of step 1); minutes of the next meeting |
 
 ## 6. Task Matrix and Contributors
 | Section | Responsible | Contribution |
