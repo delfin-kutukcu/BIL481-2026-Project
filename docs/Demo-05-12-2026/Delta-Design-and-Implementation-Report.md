@@ -164,9 +164,8 @@ No requirement was added, removed, or re-prioritized.
 ## 8. Traceability
 | Requirement | Design | Implementation | Acceptance criteria / test cases | Automated tests | Change records |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| FR-15 | Design Doc 2.2 (Reconnection), 3.1 step 6, UC1 class and sequence diagrams (v1.5, v1.6) | `sockets/ReconnectionManager.ts`, `sockets/reconnectionHandlers.ts`, `sockets/libraryHandlers.ts`, `client/src/reconnection.ts`, `client/src/SocketContext.tsx` | AC-1.8, TC-10 | `library/reconnectionManager.test.ts` (9), `library/reconnectSockets.test.ts` (5), `client/src/reconnection.test.ts` (3) | PR #28 (code), PR #26 and #29 (diagrams), PR #27 (acceptance tests) |
-| NFR-2 | Design Doc 2.2, 3.2, UC2 class, sequence, and state diagrams (v1.5) | `sockets/timerHandlers.ts` (`finishAndSave`), `timer/StudyTimer.ts` (`finishTimer(atMs)`) | AC-2.9, TC-10; QA Plan quality factor 2 | `timer/timerReconnect.test.ts` (8) | PR #28, PR #26, PR #27 |
-
+| FR-15 | Design Doc 2.2 (Reconnection), 3.1 step 6, UC1 class and sequence diagrams (v1.5, v1.6), 3.2 step 7, UC2 sequence and state diagrams | `sockets/ReconnectionManager.ts`, `sockets/reconnectionHandlers.ts`, `sockets/libraryHandlers.ts`, `client/src/reconnection.ts`, `client/src/SocketContext.tsx`, `sockets/timerHandlers.ts` (`timer:state` after a reconnect), `client/src/pages/LibraryPage.tsx` ("Reconnecting…" banner) | AC-1.8, TC-10 | `library/reconnectionManager.test.ts` (9), `library/reconnectSockets.test.ts` (5), `client/src/reconnection.test.ts` (3) | PR #28 (code), PR #26 and #29 (diagrams), PR #27 (acceptance tests), PR #33 (acceptance tests v1.1) |
+| NFR-2 | Design Doc 2.2, 3.2, UC2 class, sequence, and state diagrams (v1.5) | `sockets/timerHandlers.ts` (`finishAndSave`), `timer/StudyTimer.ts` (`finishTimer(atMs)`) | AC-2.9, TC-10; QA Plan quality factor 2 | `timer/timerReconnect.test.ts` (8) | PR #28, PR #26, PR #27, PR #33 (acceptance tests v1.1) |
 Server paths are under `server/src/`, server test paths under `server/tests/`.
 
 **How the traceability was maintained.**
