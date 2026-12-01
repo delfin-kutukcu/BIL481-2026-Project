@@ -143,7 +143,7 @@ Small corrections that do not change scope, requirements, or dates (typos, wordi
 
 | Change ID | Date | Description | Decision | Documents updated |
 | :--- | :--- | :--- | :--- | :--- |
-| CR-001 | - | (No change requests yet; the log starts after the first baseline.) | - | - |
+| CR-001 | 01/12/2026 | Demo moved from 25-27 December to 5 December 2026 (course announcement); P4 used for demo preparation and FR-15; Sprint 2 features outside the demo scenario (FR-2, FR-11, FR-12, FR-13, FR-14, FR-16 history UI, NFR-4 account deletion) postponed to a backlog; new risk R10. Details and impact analysis: [`docs/Demo-05-12-2026/CR-001-Demo-Date-and-Scope.md`](../Demo-05-12-2026/CR-001-Demo-Date-and-Scope.md) | Accepted | Project Plan (this log), CR-001 document |
 
 ## 9. Budget Plan
 **Money.** The project is planned at near-zero cost. Hosting, the managed PostgreSQL instance, and the Gemini API are used on free tiers. Gemini calls are limited (for example, one insight request per user per week) to stay inside the free quota. No real-money payments exist in the system. A paid service is used only if the whole group agrees first.
