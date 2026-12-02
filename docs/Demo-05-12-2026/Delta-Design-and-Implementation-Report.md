@@ -212,11 +212,12 @@ The complete requirement-to-test table is Appendix A of the Acceptance Tests and
 | :--- | :--- | :--- |
 | 1, 3-9 | Delfin Kütükçü | Delta analysis from the Git history, the change records, and the PA3 documents |
 | 2 (effort and cost) | Nadide Zeynep Dedeoğlu | `[to fill: cost calculation]` |
-| 7 (traceability check) | Işıkalp Karakaş | `[to fill: check against the Acceptance Tests]` |
+| 2.3 (RF-1 to RF-4), 7 (traceability check) | Işıkalp Karakaş | Checked the reasons of RF-1 to RF-4 against the Design Document change record (v1.1-v1.4) and PRs #11 and #15; corrected RF-2 and RF-4; checked the Section 7 table against the PA3 Acceptance Tests (requirements per test, AC ranges, test files) |
 
-**Contributors:** Delfin Kütükçü `[others to be added when they contribute]`
+**Contributors:** Delfin Kütükçü, Işıkalp Karakaş `[others to be added when they contribute]`
 
 | Version | Date | Description | Author |
 | :--- | :--- | :--- | :--- |
 | 0.1 | 01/12/2026 | First draft (described a change made after PA3; replaced) | Delfin Kütükçü |
 | 0.2 | 02/12/2026 | Rewritten for the delta between PA2 and PA3, as clarified by the instructor | Delfin Kütükçü |
+| 0.3 | 02/12/2026 | Section 2.3 (RF-2, RF-4) and Section 7 checked against PA3 and corrected; Task Matrix and Contributors updated | Işıkalp Karakaş |
