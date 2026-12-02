@@ -34,31 +34,36 @@ The findings come from the reviews done between PA2 and PA3:
 No written feedback on PA2 was received from the course staff before PA3.
 
 ### 2.2 Prioritization method
-Each finding has a **severity** (High / Medium / Low, as in the bug tracking of the QA Plan), the information whether it lies **inside the selected demo scenario** (UC1 and UC2, the library and the study timer), and an **effort estimate** in person-hours (expert judgment and analogy with the Sprint 1 tasks, the method of Project Plan Section 10.1; estimates include tests and review).
+Each finding has a **severity** (High / Medium / Low, as in the bug tracking of the QA Plan; no Critical findings occurred in this period), the information whether it lies **inside the selected demo scenario** (UC1 and UC2, the library and the study timer), and an **effort estimate** in person-hours (expert judgment and analogy with the Sprint 1 tasks, the method of Project Plan Section 10.1; estimates include tests and review).
 
-The **cost** of a finding is its effort in person-hours, the unit of the project budget (Project Plan Section 9: 540 person-hours; there is no money budget).
-`[Nadide: add the cost formula and the hourly rate as covered in the course, e.g. cost = effort × rate, and the totals of Section 2.4.]`
+The primary **cost** unit of the project is effort in person-hours (`Cost = Effort`), matching the 540 person-hour effort budget and near-zero actual monetary budget defined in Project Plan Section 9. For estimation purposes only, an indicative monetary equivalent is also reported using an **assumed** student-developer rate of **500 TL / person-hour** (`Assumed Cost = Effort × 500 TL/h`), which does not represent an actual cash expenditure.
 
-**Remaining implementation time.** Between PA2 (15/11) and PA3 (29/11) the team had about **5 members × 11 h × 2 weeks ≈ 110 person-hours** (Project Plan, Risk R9). Most of it was needed for the Sprint 1 tasks that make the four use cases work (Project Plan Section 11.3). A finding was therefore addressed before PA3 when (1) it lies in one of the four use cases, preferably in the demo scenario, (2) it blocks or falsifies an acceptance criterion or the traceability of PA3, and (3) its effort fits next to the Sprint 1 tasks. Within these, higher severity and lower effort came first.
+**Remaining implementation time.** Between PA2 (15/11) and PA3 (29/11) the team had the P3 budget of 140 person-hours (Project Plan Sections 9 and 10.2). Most of it was needed for the Sprint 1 tasks that make the four use cases work (Project Plan Section 11.3). A finding was therefore addressed before PA3 when (1) it lies in one of the four use cases, preferably in the demo scenario, (2) it blocks or falsifies an acceptance criterion or the traceability of PA3, and (3) its effort fits next to the Sprint 1 tasks. Within these, higher severity and lower effort came first.
 
 ### 2.3 Findings, effort, and decision
-| ID | Finding | Source, date | Severity | In demo scenario | Effort (h) | Decision at PA3 |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| RF-1 | The UC2 state diagram did not say which pauses increase `pausedCount`; FR-7 counts only automatic pauses. | Design review, 18/11 | Medium | Yes (UC2) | 1 | **Addressed:** Design Document v1.1 |
-| RF-2 | UC1 and UC2 had only class diagrams; the message flow between client, server, and room was not designed, so the socket events could not be traced to the requirements (FR-3 to FR-7). | Design review, 19/11 | Medium | Yes (UC1, UC2) | 3 | **Addressed:** sequence diagrams, v1.2 |
-| RF-3 | The UC3 interfaces of PA2 were synchronous and had no persistence; a purchase could not be done in one database transaction (NFR-3). | Implementation of the store (PRs #5, #8); Design Document v1.3, 21/11 | High | No (UC3) | 6 | **Addressed:** store repository, asynchronous methods, purchase transaction; v1.3 |
-| RF-4 | The code of UC1 and UC2 differs from the class diagrams: `LibraryRoom` got `takeSeat()`, `setStatus()`, and `getRoomState()` (PR #11) and `releaseSeat()` (PR #15), `RoomObserver` got `receiveChat()`, and there is no separate `RoomSubject` interface; `StudyTimer` got `autoPauseTimer()` and `getSnapshot()`, and the finished session is scored and saved by the socket handler instead of `StudyTimer`. | Review of PRs #11 and #15, 28/11 and 29/11 | Low | Yes (UC1, UC2) | 2 | **Deferred:** Design Document v1.4 points to the source for the exact UC1 and UC2 signatures; the diagram update was planned after PA3 |
-| RF-5 | Finishing a session did not release the seat; a failed save could stop the server; `lifetimePoints` did not reach the top bar. | Review of PR #15 and test preparation, 29/11 | High | Yes (UC2) | 2 | **Addressed:** PR #16 |
-| RF-6 | After *Start* without a seat, the warning stayed visible after taking a seat (SCR-I1). | AT-2 preparation, 29/11 | Low | Yes (UC2) | 0.5 | **Addressed:** PR #21 |
-| RF-7 | A session under 15 active minutes showed "+0 pts" without the reason (I-AT4-1); AT-4 step 2 failed. | AT-4 run, 29/11 | Low | Yes (UC2 finish) | 0.5 | **Addressed:** PR #22, AT-4 retest Pass (PR #24) |
-| RF-8 | Every store item of a type shows the same icon (AT3-I2). | AT-3 run, 29/11 | Low | No (UC3) | 2 | **Deferred** (cosmetic, outside the scenario) |
-| RF-9 | `404 Not Found` for `/favicon.ico` (AT3-I3). | AT-3 run, 29/11 | Low | No | 0.5 | **Deferred** (cosmetic) |
-| RF-10 | Reconnection with restored seat and timer (FR-15) does not fit into Sprint 1. | Sprint 1 planning | Medium | Yes (UC1, UC2) | 22 (task D-4) | **Deferred** to Sprint 2; at PA3 a dropped connection counts as leaving the library (decision AD-6) |
+| ID | Finding | Source, date | Severity | In demo scenario | Effort (h) | Assumed Cost (TL) | Decision at PA3 |
+| :--- | :--- | :--- | :--- | :--- | ---: | ---: | :--- |
+| RF-1 | The UC2 state diagram did not say which pauses increase `pausedCount`; FR-7 counts only automatic pauses. | Design review, 18/11 | Medium | Yes (UC2) | 1 | 500 | **Addressed:** Design Document v1.1 |
+| RF-2 | UC1 and UC2 had only class diagrams; the message flow between client, server, and room was not designed, so the socket events could not be traced to the requirements (FR-3 to FR-7). | Design review, 19/11 | Medium | Yes (UC1, UC2) | 3 | 1,500 | **Addressed:** sequence diagrams, v1.2 |
+| RF-3 | The UC3 interfaces of PA2 were synchronous and had no persistence; a purchase could not be done in one database transaction (NFR-3). | Implementation of the store (PRs #5, #8); Design Document v1.3, 21/11 | High | No (UC3) | 6 | 3,000 | **Addressed:** store repository, asynchronous methods, purchase transaction; v1.3 |
+| RF-4 | The code of UC1 and UC2 differs from the class diagrams: `LibraryRoom` got `takeSeat()`, `setStatus()`, and `getRoomState()` (PR #11) and `releaseSeat()` (PR #15), `RoomObserver` got `receiveChat()`, and there is no separate `RoomSubject` interface; `StudyTimer` got `autoPauseTimer()` and `getSnapshot()`, and the finished session is scored and saved by the socket handler instead of `StudyTimer`. | Review of PRs #11 and #15, 28/11 and 29/11 | Low | Yes (UC1, UC2) | 2 | 1,000 | **Deferred:** Design Document v1.4 points to the source for the exact UC1 and UC2 signatures; the diagram update was planned after PA3 |
+| RF-5 | Finishing a session did not release the seat; a failed save could stop the server; `lifetimePoints` did not reach the top bar. | Review of PR #15 and test preparation, 29/11 | High | Yes (UC2) | 2 | 1,000 | **Addressed:** PR #16 |
+| RF-6 | After *Start* without a seat, the warning stayed visible after taking a seat (SCR-I1). | AT-2 preparation, 29/11 | Low | Yes (UC2) | 0.5 | 250 | **Addressed:** PR #21 |
+| RF-7 | A session under 15 active minutes showed "+0 pts" without the reason (I-AT4-1); AT-4 step 2 failed. | AT-4 run, 29/11 | Low | Yes (UC2 finish) | 1 | 500 | **Addressed:** PR #22, AT-4 retest Pass (PR #24) |
+| RF-8 | Every store item of a type shows the same icon (AT3-I2). | AT-3 run, 29/11 | Low | No (UC3) | 2 | 1,000 | **Deferred** (cosmetic, outside the scenario) |
+| RF-9 | `404 Not Found` for `/favicon.ico` (AT3-I3). | AT-3 run, 29/11 | Low | No | 0.5 | 250 | **Deferred** (cosmetic) |
+| RF-10 | Reconnection with restored seat and timer (FR-15) does not fit into Sprint 1. | Sprint 1 planning | Medium | Yes (UC1, UC2) | 22 (task D-4) | 11,000 | **Deferred** to Sprint 2; at PA3 a dropped connection counts as leaving the library (decision AD-6) |
 
 ### 2.4 Summary
-- **Addressed before PA3:** RF-1, RF-2, RF-3, RF-5, RF-6, RF-7: 13 person-hours. Five of the six lie in the demo scenario; RF-3 was addressed because a purchase without a transaction would break NFR-3 in UC3.
-- **Deferred:** RF-4 (2 h, documentation only), RF-8 and RF-9 (2.5 h, cosmetic, outside the scenario), RF-10 (22 h, more than the time left after the Sprint 1 tasks).
-- The two findings of severity High (RF-3, RF-5) were both addressed.
+| Category | Findings | Effort (person-hours) | Share of P3 budget (140 h) | Share of total budget (540 h) | Assumed Cost (500 TL/h) |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| **Addressed before PA3** | RF-1, RF-2, RF-3, RF-5, RF-6, RF-7 (6) | 13.5 | 9.6% | 2.5% | 6,750 TL |
+| **Deferred at PA3** | RF-4, RF-8, RF-9, RF-10 (4) | 26.5 | 18.9% | 4.9% | 13,250 TL |
+| **Total** | **RF-1 to RF-10 (10)** | **40.0** | **28.6%** | **7.4%** | **20,000 TL** |
+
+- **Addressed before PA3:** RF-1, RF-2, RF-3, RF-5, RF-6, RF-7: **13.5 person-hours** (assumed monetary equivalent: **6,750 TL**; RF-7 includes the PR #22 fix, the AT-4 step 2 retest, and the evidence update in PR #24). Five of the six lie in the demo scenario; RF-3 was addressed because a purchase without a transaction would break NFR-3 in UC3.
+- **Deferred:** **26.5 person-hours** (assumed monetary equivalent: **13,250 TL**): RF-4 (2 h, 1,000 TL, documentation only), RF-8 and RF-9 (2.5 h, 1,250 TL, cosmetic, outside the scenario), RF-10 (22 h, 11,000 TL, more than the time left after the Sprint 1 tasks).
+- The two findings of severity High (RF-3, RF-5) were both addressed (8 person-hours; 4,000 TL assumed).
 
 ## 3. Architecture Update
 PA2 described the target architecture in four tiers (Design Document Section 1: client, real-time/WebSocket, application/REST, data) and the module structure of the server; only the points module was implemented. PA3 implements this architecture as **one Node.js process** that serves the REST API, the Socket.io connection, and the built React client on one port, with PostgreSQL as the data tier (Deployment Plan Section 1.3).
@@ -211,7 +216,7 @@ The complete requirement-to-test table is Appendix A of the Acceptance Tests and
 | Section | Responsible | Contribution |
 | :--- | :--- | :--- |
 | 1, 3-9 | Delfin Kütükçü | Delta analysis from the Git history, the change records, and the PA3 documents |
-| 2 (effort and cost) | Nadide Zeynep Dedeoğlu | `[to fill: cost calculation]` |
+| 2 (effort and cost) | Nadide Zeynep Dedeoğlu | Verified RF-1 to RF-10 effort estimates (updated RF-7 to 1 h), aligned P3 capacity to 140 person-hours, added cost model (`Cost = Effort` with 500 TL/h assumed rate) and Section 2.4 totals |
 | 2.3 (RF-1 to RF-4), 7 (traceability check) | Işıkalp Karakaş | Checked the reasons of RF-1 to RF-4 against the Design Document change record (v1.1-v1.4) and PRs #11 and #15; corrected RF-2 and RF-4; checked the Section 7 table against the PA3 Acceptance Tests (requirements per test, AC ranges, test files) |
 
 **Contributors:** Delfin Kütükçü, Işıkalp Karakaş `[others to be added when they contribute]`
