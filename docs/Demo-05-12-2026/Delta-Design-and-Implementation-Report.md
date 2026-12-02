@@ -1,7 +1,7 @@
 # Delta Design & Implementation Report
 
 **BIL 481 Software Engineering - Project Demo (Fall 2026)**  
-**Group:** DINC | **Version:** 0.2 (draft) | **Date:** 02/12/2026  
+**Group:** DINC | **Version:** 0.5 (draft) | **Date:** 02/12/2026  
 **From (PA2):** Design Document v1.0 and QA Plan, `main` at `4c61834` (15/11/2026)  
 **To (PA3):** Design Document v1.4, Deployment Plan, Acceptance Tests and Criteria, Test Results Report v1.0, and the implementation of the four use cases, `main` at `fe2a050` (29/11/2026)
 
@@ -143,7 +143,7 @@ Decisions made during the implementation, which the PA2 design left open or whic
 | Use case | Pattern in PA2 | At PA3 | Change |
 | :--- | :--- | :--- | :--- |
 | UC1 | Observer: `LibraryRoom` (subject), `UserClient` (observer) | Implemented | **Modified:** no separate `RoomSubject` interface (the concrete `LibraryRoom` is the subject); `RoomObserver` has `update(roomState)` and `receiveChat(bubble)`; the subject also has `takeSeat()`, `setStatus()`, `releaseSeat()` (RF-4) |
-| UC2 | State: `StudyTimer` (context), `IdleState`, `RunningState`, `PausedState` | Implemented as designed | Illegal actions are ignored by the state objects; `getSnapshot()` gives the state sent as `timer:state` |
+| UC2 | State: `StudyTimer` (context), `IdleState`, `RunningState`, `PausedState` | Implemented; the pattern itself as designed | Illegal actions are ignored by the state objects; `StudyTimer` got `autoPauseTimer()` and `getSnapshot()` (the state sent as `timer:state`); scoring and saving a finished session moved from `StudyTimer` to `timerHandlers` (RF-4) |
 | UC3 | Factory: `ItemFactory` creates `FurnitureItem` and `ClothingItem` | Implemented | **Modified:** `StoreService` is asynchronous and uses a `StoreRepository`; `canPurchase()` returns the reason of a refusal (RF-3) |
 | UC4 | Strategy: `PointCalculationStrategy`, `StandardPointStrategy` | Implemented in PA2, unchanged | - |
 | All | - | **New: Repository** | Interfaces between the domain and PostgreSQL (AD-3); used with dependency injection so that the tests use fakes |
@@ -206,7 +206,7 @@ The complete requirement-to-test table is Appendix A of the Acceptance Tests and
 ## 9. Open Points at PA3
 | Item | Status at PA3 |
 | :--- | :--- |
-| RF-4: UC1 class diagram does not show `takeSeat()`, `setStatus()`, `releaseSeat()` | Deferred; the code is the reference |
+| RF-4: the UC1 and UC2 class diagrams do not show the methods added during the implementation (`takeSeat()`, `setStatus()`, `releaseSeat()`, `getRoomState()`, `receiveChat()`, `autoPauseTimer()`, `getSnapshot()`) | Deferred; the code is the reference |
 | RF-8, RF-9 | Deferred (cosmetic) |
 | RF-10: FR-15 reconnection | Deferred to Sprint 2 |
 | Load test (NFR-1 with 50 clients), usability test (NFR-6) | Planned for P5 |
@@ -219,10 +219,12 @@ The complete requirement-to-test table is Appendix A of the Acceptance Tests and
 | 2 (effort and cost) | Nadide Zeynep Dedeoğlu | Verified RF-1 to RF-10 effort estimates (updated RF-7 to 1 h), aligned P3 capacity to 140 person-hours, added cost model (`Cost = Effort` with 500 TL/h assumed rate) and Section 2.4 totals |
 | 2.3 (RF-1 to RF-4), 7 (traceability check) | Işıkalp Karakaş | Checked the reasons of RF-1 to RF-4 against the Design Document change record (v1.1-v1.4) and PRs #11 and #15; corrected RF-2 and RF-4; checked the Section 7 table against the PA3 Acceptance Tests (requirements per test, AC ranges, test files) |
 
-**Contributors:** Delfin Kütükçü, Işıkalp Karakaş `[others to be added when they contribute]`
+**Contributors:** Delfin Kütükçü, Işıkalp Karakaş, Nadide Zeynep Dedeoğlu `[others to be added when they contribute]`
 
 | Version | Date | Description | Author |
 | :--- | :--- | :--- | :--- |
 | 0.1 | 01/12/2026 | First draft (described a change made after PA3; replaced) | Delfin Kütükçü |
 | 0.2 | 02/12/2026 | Rewritten for the delta between PA2 and PA3, as clarified by the instructor | Delfin Kütükçü |
 | 0.3 | 02/12/2026 | Section 2.3 (RF-2, RF-4) and Section 7 checked against PA3 and corrected; Task Matrix and Contributors updated | Işıkalp Karakaş |
+| 0.4 | 02/12/2026 | Section 2: cost model (`Cost = Effort`, assumed 500 TL/h), RF-7 effort 1 h, P3 capacity 140 person-hours, Section 2.4 totals | Nadide Zeynep Dedeoğlu |
+| 0.5 | 02/12/2026 | Consistency after 0.3 and 0.4: RF-4 in Sections 5 and 9, Contributors | Delfin Kütükçü |
