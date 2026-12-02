@@ -45,9 +45,9 @@ The **cost** of a finding is its effort in person-hours, the unit of the project
 | ID | Finding | Source, date | Severity | In demo scenario | Effort (h) | Decision at PA3 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | RF-1 | The UC2 state diagram did not say which pauses increase `pausedCount`; FR-7 counts only automatic pauses. | Design review, 18/11 | Medium | Yes (UC2) | 1 | **Addressed:** Design Document v1.1 |
-| RF-2 | UC1 and UC2 had only class diagrams; the message flow between client, server, and room was not designed, so the socket events could not be traced to the acceptance criteria. | Design review, 19/11 | Medium | Yes (UC1, UC2) | 3 | **Addressed:** sequence diagrams, v1.2 |
+| RF-2 | UC1 and UC2 had only class diagrams; the message flow between client, server, and room was not designed, so the socket events could not be traced to the requirements (FR-3 to FR-7). | Design review, 19/11 | Medium | Yes (UC1, UC2) | 3 | **Addressed:** sequence diagrams, v1.2 |
 | RF-3 | The UC3 interfaces of PA2 were synchronous and had no persistence; a purchase could not be done in one database transaction (NFR-3). | Implementation of the store (PRs #5, #8); Design Document v1.3, 21/11 | High | No (UC3) | 6 | **Addressed:** store repository, asynchronous methods, purchase transaction; v1.3 |
-| RF-4 | The code of UC1 differs from the UC1 class diagram: `takeSeat()`, `setStatus()`, `releaseSeat()` were added, and there is no separate `RoomSubject` interface. | Review of PR #11, 28/11 | Low | Yes (UC1) | 2 | **Deferred:** Design Document v1.4 points to the source for the exact UC1 and UC2 signatures; the diagram update was planned after PA3 |
+| RF-4 | The code of UC1 and UC2 differs from the class diagrams: `LibraryRoom` got `takeSeat()`, `setStatus()`, and `getRoomState()` (PR #11) and `releaseSeat()` (PR #15), `RoomObserver` got `receiveChat()`, and there is no separate `RoomSubject` interface; `StudyTimer` got `autoPauseTimer()` and `getSnapshot()`, and the finished session is scored and saved by the socket handler instead of `StudyTimer`. | Review of PRs #11 and #15, 28/11 and 29/11 | Low | Yes (UC1, UC2) | 2 | **Deferred:** Design Document v1.4 points to the source for the exact UC1 and UC2 signatures; the diagram update was planned after PA3 |
 | RF-5 | Finishing a session did not release the seat; a failed save could stop the server; `lifetimePoints` did not reach the top bar. | Review of PR #15 and test preparation, 29/11 | High | Yes (UC2) | 2 | **Addressed:** PR #16 |
 | RF-6 | After *Start* without a seat, the warning stayed visible after taking a seat (SCR-I1). | AT-2 preparation, 29/11 | Low | Yes (UC2) | 0.5 | **Addressed:** PR #21 |
 | RF-7 | A session under 15 active minutes showed "+0 pts" without the reason (I-AT4-1); AT-4 step 2 failed. | AT-4 run, 29/11 | Low | Yes (UC2 finish) | 0.5 | **Addressed:** PR #22, AT-4 retest Pass (PR #24) |
@@ -165,10 +165,10 @@ Decisions made during the implementation, which the PA2 design left open or whic
 ## 7. Traceability
 | Use case | Requirements | Design (Design Document) | Implementation (`server/src`, `client/src`) | Acceptance | Automated tests (`server/tests`) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| UC1 | FR-3, FR-4, FR-5, NFR-1, NFR-3 | 3.1: Observer class diagram, sequence diagram (v1.2) | `library/`, `sockets/libraryHandlers.ts`, `sockets/chatHandlers.ts`, `sockets/socketAuth.ts`; `SeatGrid`, `ChatPanel` | AC-1.1-AC-1.11, AT-1 (15/15 Pass) | `library/` |
-| UC2 | FR-6, FR-7, FR-16, NFR-2 | 3.2: State class diagram, sequence diagram (v1.2), state diagram (v1.1) | `timer/`, `sockets/timerHandlers.ts`; `StudyTimerPanel` | AC-2.x, AT-2 (12/12 Pass) | `timer/` |
-| UC3 | FR-9, FR-10, NFR-3 | 3.3: Factory class diagram and interfaces (v1.3) | `store/`, `db/PgStoreRepository.ts`, `routes/storeRoutes.ts`; Store page | AC-3.x, AT-3 (10/10 Pass) | `store/`, `routes/` |
-| UC4 | FR-8, FR-9, FR-16 | 3.4: Strategy class diagram | `points/`, `db/PgSessionRepository.ts` | AC-4.x, AT-4 (Pass after retest) | `points/` |
+| UC1 | FR-3, FR-4, FR-5, NFR-1, NFR-3 | 3.1: Observer class diagram, sequence diagram (v1.2) | `library/`, `sockets/libraryHandlers.ts`, `sockets/chatHandlers.ts`, `sockets/socketAuth.ts`; `SeatGrid`, `ChatPanel` | AC-1.1 to AC-1.11, AT-1 (15/15 Pass) | `library/` |
+| UC2 | FR-6, FR-7, FR-16, NFR-2, NFR-8 | 3.2: State class diagram, sequence diagram (v1.2), state diagram (v1.1) | `timer/`, `sockets/timerHandlers.ts`; `StudyTimerPanel` | AC-2.1 to AC-2.10, AT-2 (12/12 Pass) | `timer/` |
+| UC3 | FR-9, FR-10, NFR-3 | 3.3: Factory class diagram and interfaces (v1.3) | `store/`, `db/PgStoreRepository.ts`, `routes/storeRoutes.ts`; Store page | AC-3.1 to AC-3.9, AT-3 (10/10 Pass) | `store/`, `routes/`, `db/storeRepository.test.ts`, `db/storeRepository.db.test.ts` |
+| UC4 | FR-8, FR-9, FR-16, NFR-2, NFR-8 | 3.4: Strategy class diagram | `points/`, `db/PgSessionRepository.ts` | AC-4.1 to AC-4.8, AT-4 (Pass after the retest of step 2) | `points/`, `db/sessionRepository.test.ts`, `db/sessionRepository.db.test.ts` |
 
 The complete requirement-to-test table is Appendix A of the Acceptance Tests and Criteria document (PA3).
 
