@@ -1,7 +1,7 @@
 # Delta Design & Implementation Report
 
 **BIL 481 Software Engineering - Project Demo (Fall 2026)**  
-**Group:** DINC | **Version:** 0.5 (draft) | **Date:** 02/12/2026  
+**Group:** DINC | **Version:** 1.0 | **Date:** 02/12/2026  
 **From (PA2):** Design Document v1.0 and QA Plan, `main` at `4c61834` (15/11/2026)  
 **To (PA3):** Design Document v1.4, Deployment Plan, Acceptance Tests and Criteria, Test Results Report v1.0, and the implementation of the four use cases, `main` at `fe2a050` (29/11/2026)
 
@@ -219,7 +219,7 @@ The complete requirement-to-test table is Appendix A of the Acceptance Tests and
 | 2 (effort and cost) | Nadide Zeynep Dedeoğlu | Verified RF-1 to RF-10 effort estimates (updated RF-7 to 1 h), aligned P3 capacity to 140 person-hours, added cost model (`Cost = Effort` with 500 TL/h assumed rate) and Section 2.4 totals |
 | 2.3 (RF-1 to RF-4), 7 (traceability check) | Işıkalp Karakaş | Checked the reasons of RF-1 to RF-4 against the Design Document change record (v1.1-v1.4) and PRs #11 and #15; corrected RF-2 and RF-4; checked the Section 7 table against the PA3 Acceptance Tests (requirements per test, AC ranges, test files) |
 
-**Contributors:** Delfin Kütükçü, Işıkalp Karakaş, Nadide Zeynep Dedeoğlu `[others to be added when they contribute]`
+**Contributors:** Delfin Kütükçü, Işıkalp Karakaş, Nadide Zeynep Dedeoğlu
 
 | Version | Date | Description | Author |
 | :--- | :--- | :--- | :--- |
@@ -228,3 +228,4 @@ The complete requirement-to-test table is Appendix A of the Acceptance Tests and
 | 0.3 | 02/12/2026 | Section 2.3 (RF-2, RF-4) and Section 7 checked against PA3 and corrected; Task Matrix and Contributors updated | Işıkalp Karakaş |
 | 0.4 | 02/12/2026 | Section 2: cost model (`Cost = Effort`, assumed 500 TL/h), RF-7 effort 1 h, P3 capacity 140 person-hours, Section 2.4 totals | Nadide Zeynep Dedeoğlu |
 | 0.5 | 02/12/2026 | Consistency after 0.3 and 0.4: RF-4 in Sections 5 and 9, Contributors | Delfin Kütükçü |
+| 1.0 | 02/12/2026 | Final version for the demo | Delfin Kütükçü |
