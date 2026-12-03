@@ -1,0 +1,68 @@
+sequenceDiagram
+    autonumber
+    actor U as Student
+    participant C as Client (React)<br/>StorePage
+    participant R as REST API<br/>(storeRoutes, requireAuth)
+    participant A as AuthService
+    participant S as StoreService
+    participant F as ItemFactory<br/>«Factory»
+    participant D as StoreRepository<br/>(PostgreSQL)
+
+    rect rgb(235, 242, 252)
+    Note over U,D: Browse the store (FR-10, step 1)
+    U->>C: Open the store
+    C->>R: GET /api/store/items<br/>Authorization: Bearer token
+    R->>A: verifyToken(token)
+    A-->>R: user (userId)
+    R->>S: listItems()
+    S->>D: findAllItems()
+    D-->>S: item records (type, data)
+    loop for each record
+        S->>F: createItem(type, data)
+        F-->>S: StoreItem<br/>(FurnitureItem or ClothingItem)
+    end
+    S-->>R: StoreItem list
+    R-->>C: 200 { items }
+    C-->>U: Item cards (Buy, Owned,<br/>Not enough points, Tier locked)
+    end
+
+    rect rgb(238, 247, 238)
+    Note over U,D: Buy an item (FR-10, FR-9, steps 2 to 5)
+    U->>C: Press Buy on an item
+    C->>R: POST /api/store/buy { itemId }<br/>Authorization: Bearer token
+    R->>A: verifyToken(token)
+    alt invalid or missing token
+        R-->>C: 401 UNAUTHORIZED
+    else itemId is not a positive whole number
+        R-->>C: 400 INVALID_ITEM_ID
+    else token and itemId are valid
+        R->>S: buyItem(userId, itemId)
+        S->>D: BEGIN transaction
+        S->>D: lockBuyer(userId)<br/>SELECT … FOR UPDATE
+        D-->>S: points, lifetimePoints, owned items
+        S->>D: findItem(itemId)
+        D-->>S: item record or none
+        alt item does not exist
+            S-->>R: ITEM_NOT_FOUND
+            R-->>C: 404 ITEM_NOT_FOUND
+        else item exists
+            S->>F: createItem(type, data)
+            F-->>S: StoreItem
+            Note over S: canPurchase(user, item)<br/>1. already owned? 2. tier locked? 3. enough points?
+            alt rejected by canPurchase()
+                S->>D: end transaction, nothing changed
+                S-->>R: ALREADY_OWNED, TIER_LOCKED or<br/>NOT_ENOUGH_POINTS
+                R-->>C: 409 / 403 / 409 with the reason
+            else purchase allowed
+                Note over S: user.deductPoints(cost)<br/>inventory.add(item)
+                S->>D: deductPoints(userId, cost)
+                D-->>S: new balance
+                S->>D: addToInventory(userId, itemId)
+                S->>D: COMMIT (one transaction)
+                S-->>R: success, new balance, inventory
+                R-->>C: 200 { newBalance, inventory }
+            end
+        end
+    end
+    C-->>U: Success message and new balance,<br/>or the reason of the rejection
+    end
