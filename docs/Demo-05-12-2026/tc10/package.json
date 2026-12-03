@@ -1,8 +1,0 @@
-{
-  "name": "studyloft-tc10",
-  "version": "1.0.0",
-  "private": true,
-  "description": "TC-10 network drop and reconnection, 10 runs",
-  "scripts": { "tc10": "node run-tc10.js" },
-  "devDependencies": { "puppeteer-core": "^23.11.1" }
-}
