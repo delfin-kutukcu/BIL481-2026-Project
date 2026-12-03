@@ -70,10 +70,6 @@ The four tests were run by different testers on local builds of `main` (Deployme
 | Browser | Google Chrome, desktop window of at least 1280 px |
 | Unit and integration tests | `npm test` in `server/` and `client/` (output in Section 8) |
 
-Figure: UML deployment diagram of the test environment.
-
-<img src="../Demo-05-12-2026/diagrams/deployment_PA3.png" alt="UML deployment diagram" width="800">
-
 | Test | Tested commit | Date | Machine and versions | Client |
 | :--- | :--- | :--- | :--- | :--- |
 | AT-1 | `4234cf8` | 29/11/2026, about 18:20 to 19:06 | macOS, Chrome (normal, incognito, and guest window) | Vite (`npm run dev`) |
@@ -244,12 +240,12 @@ The timing method is described in Appendix C of the Acceptance Tests document.
 
 Every step that failed, and every smaller issue found during the tests, is listed here with its cause and a proposed solution.
 
-| ID | Test / step | Severity (QA Plan labels) | What happened | Cause | Proposed solution | GitHub Issue | Verification result |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| I-AT4-1 | AT-4 / 2 | `severity: low` | The result of a session under 15 active minutes shows "+0 pts" without the note that at least 15 active minutes are needed | The note is not implemented in `client/src/components/StudyTimerPanel.tsx`; the server result is correct (0 points, balances unchanged, session saved) | Show "At least 15 active minutes are needed to earn points." when `earnedPoints` is 0 and `activeDurationSec` is below 900, then repeat AT-4 step 2 | Not opened: Issues are turned off in the repository, so the defect is tracked in this report. Fixed in PR #22 (`7c25e4f`); AT-4 step 2 retested with Pass on 29/11/2026 (note R-1 of Section 4.4) | Pass: AT-4 step 2 retested on `7c25e4f` (29/11/2026), note R-1 |
-| AT3-I2 | AT-3 / 1 | Minor | Every furniture card shows the same chair icon and every clothing card the same shirt icon | One icon per item type in `StorePage.tsx` | One image or icon per item | To be opened | Not verified yet (open) |
-| AT3-I3 | AT-3 (browser check) | Minor | The browser console shows `404 Not Found` for `/favicon.ico` | No favicon in `client/` | Add a favicon to `client/public/` and link it in `client/index.html` | To be opened | Not verified yet (open) |
-| SCR-I1 | AT-2 / 2 | Minor | After Start without a seat, "Please take a seat in the library first." stays visible after the user takes a seat | The error of `StudyTimerPanel.tsx` is cleared only at the next timer action | Clear the error when the user's seat in `room:state` changes from empty to a seat | Fixed in PR #21 (`8895433`); checked in AT-2 step 2 on `da69d63` | Pass: checked in AT-2 step 2 on `da69d63` |
+| ID | Test / step | Severity (QA Plan labels) | What happened | Cause | Proposed solution | GitHub Issue |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| I-AT4-1 | AT-4 / 2 | `severity: low` | The result of a session under 15 active minutes shows "+0 pts" without the note that at least 15 active minutes are needed | The note is not implemented in `client/src/components/StudyTimerPanel.tsx`; the server result is correct (0 points, balances unchanged, session saved) | Show "At least 15 active minutes are needed to earn points." when `earnedPoints` is 0 and `activeDurationSec` is below 900, then repeat AT-4 step 2 | Not opened: Issues are turned off in the repository, so the defect is tracked in this report. Fixed in PR #22 (`7c25e4f`); AT-4 step 2 retested with Pass on 29/11/2026 (note R-1 of Section 4.4) |
+| AT3-I2 | AT-3 / 1 | Minor | Every furniture card shows the same chair icon and every clothing card the same shirt icon | One icon per item type in `StorePage.tsx` | One image or icon per item | To be opened |
+| AT3-I3 | AT-3 (browser check) | Minor | The browser console shows `404 Not Found` for `/favicon.ico` | No favicon in `client/` | Add a favicon to `client/public/` and link it in `client/index.html` | To be opened |
+| SCR-I1 | AT-2 / 2 | Minor | After Start without a seat, "Please take a seat in the library first." stays visible after the user takes a seat | The error of `StudyTimerPanel.tsx` is cleared only at the next timer action | Clear the error when the user's seat in `room:state` changes from empty to a seat | Fixed in PR #21 (`8895433`); checked in AT-2 step 2 on `da69d63` |
 
 ## 7. Analysis
 

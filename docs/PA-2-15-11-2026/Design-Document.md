@@ -351,10 +351,6 @@ We therefore selected the **Factory Pattern**. All products implement the common
 
 The purchase runs as a single database transaction, so the point deduction and the inventory update happen together or not at all. The user's row is locked during the transaction, so two purchases of the same user run one after the other and cannot buy an item twice or make the balance negative (NFR-3). The user's lifetime points do not change when buying, so the tier never drops after a purchase.
 
-**UML Sequence Diagram:**
-
-<img src="images/uc3_sequence.png" alt="Use Case 3 sequence diagram" width="700">
-
 **Example (from FR-10 verification):** A user with 500 points buys a 300-point Tier-2 desk and has 200 points left. With 100 points, the same purchase is rejected and nothing changes.
 
 ### 3.4 Use Case 4: Calculate Points & Unlock Tiers
