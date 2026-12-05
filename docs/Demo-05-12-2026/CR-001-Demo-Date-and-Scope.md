@@ -78,7 +78,7 @@ The reconnection feature (FR-15, task D-4, 22 h in the baseline) was implemented
 | **R10 (new)** | Demo deadline: the demo work (about 40.5 h) is above the capacity of the week (about 31 h). Likelihood / Impact: High / Medium. Mitigation: fixed daily plan (diagrams 2 Dec, reports 3 Dec, recording 4 Dec, editing 5 Dec); only demo work is done until 5 December. Owner: Delfin Kütükçü. |
 
 **Documents updated by this change.**
-- Project Plan, Section 8: change log row CR-001.
+- Project Plan, Section 8: change log row CR-001 (added on 01/12/2026 in commit `7dccfde`; on 05/12/2026 the PA folders were reset to the documents as submitted, as the course requires, so the row is kept in the commit history and this document is the record of the change).
 - This document (`docs/Demo-05-12-2026/CR-001-Demo-Date-and-Scope.md`).
 - The Delta Design & Implementation Report refers to this change for the selection of improvements.
 

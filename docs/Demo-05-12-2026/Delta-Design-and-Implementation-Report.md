@@ -3,7 +3,8 @@
 **BIL 481 Software Engineering - Project Demo (Fall 2026)**  
 **Group:** DINC | **Version:** 1.0 | **Date:** 02/12/2026  
 **From (PA2):** Design Document v1.0 and QA Plan, `main` at `4c61834` (15/11/2026)  
-**To (PA3):** Design Document v1.4, Deployment Plan, Acceptance Tests and Criteria, Test Results Report v1.0, and the implementation of the four use cases, `main` at `fe2a050` (29/11/2026)
+**To (PA3):** Design Document v1.4, Deployment Plan, Acceptance Tests and Criteria, Test Results Report v1.0, and the implementation of the four use cases, `main` at `fe2a050` (29/11/2026)  
+**Where to find these versions:** the folders `docs/PA-2-15-11-2026/` and `docs/PA-3-29-11-2026/` hold the documents as submitted on each due date. Design Document v1.4 (updated between PA2 and PA3) is in the tag [`PA3-submission`](https://github.com/delfin-kutukcu/BIL481-2026-Project/blob/PA3-submission/docs/Design-Document.md); the PA2 state is in the tag [`PA2-submission`](https://github.com/delfin-kutukcu/BIL481-2026-Project/tree/PA2-submission/docs).
 
 ## Table of Contents
 1. [Purpose and Scope](#1-purpose-and-scope)
