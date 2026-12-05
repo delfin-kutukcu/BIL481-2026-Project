@@ -1,15 +1,12 @@
 # Design Document
 
-**Version 1.6 · 01/12/2026**
-
 ## Table of Contents
 1. [Task Matrix](#task-matrix-design-document)
 2. [Contributors](#contributors)
-3. [Change Record](#change-record)
-4. [1. System Overview](#1-system-overview)
-5. [2. Implementation Details](#2-implementation-details)
-6. [3. Use Case Support in Design](#3-use-case-support-in-design)
-7. [4. Design Decisions](#4-design-decisions)
+3. [1. System Overview](#1-system-overview)
+4. [2. Implementation Details](#2-implementation-details)
+5. [3. Use Case Support in Design](#3-use-case-support-in-design)
+6. [4. Design Decisions](#4-design-decisions)
 
 ## Task Matrix (Design Document)
 
@@ -31,18 +28,6 @@
 * Çınar Aktaş
 
 ---
-
-## Change Record
-
-| Version | Date | Updated Section | Description of Changes | Updated By |
-| :--- | :--- | :--- | :--- | :--- |
-| 1.0 | 15/11/2026 | Initial Document | Initial approved version (PA2) | All members |
-| 1.1 | 18/11/2026 | Section 3.2 | UC2 state diagram clarified: only automatic pauses increase pausedCount (FR-7) | Işıkalp Karakaş |
-| 1.2 | 19/11/2026 | Sections 3.1, 3.2 | UC1 and UC2 sequence diagrams added | Işıkalp Karakaş |
-| 1.3 | 21/11/2026 | Sections 2.3, 3.3 | UC3 class diagram and store interfaces updated to the implemented code: store repository, asynchronous `listItems()` and `buyItem()`, new `listInventory()` and `Inventory.getItems()`, numeric ids, `canPurchase()` result | Işıkalp Karakaş |
-| 1.4 | 29/11/2026 | Sections 2.1, 2.2, 2.3 | Status of the modules updated to the implementation on `main` for PA3 traceability: store, library, chat, timer, REST and Socket.io layer, database, authentication, server entry point, and client are implemented | Nildeniz Efe |
-| 1.5 | 01/12/2026 | Sections 3.1, 3.2 | UC1 and UC2 class, sequence, and state diagrams and their flows updated to the code on `main` and to the reconnection change (FR-15): `ReconnectionManager` with a 30 s grace period, `finishTimer(atMs?)`, `finishAndSave()`; class members and calls aligned with the implemented classes | Işıkalp Karakaş |
-| 1.6 | 01/12/2026 | Section 3.1 | UC1 diagrams and step 6 checked against the merged reconnection code (PR #28): `reconnectionHandlers` (reports every socket to `ReconnectionManager`), the `isConnected(userId)` check of `libraryHandlers`, and the grace-expired handler in `app.ts` added | Işıkalp Karakaş |
 
 ## 1. System Overview
 
@@ -74,9 +59,8 @@ The repository is organized by area, so each folder shows who maintains what. Th
 ```text
 BIL481-2026-Project/
 ├── server/                          # Node.js + TypeScript backend
-│   ├── package.json, tsconfig.json, tsconfig.build.json, jest.config.js
+│   ├── package.json, tsconfig.json, jest.config.js
 │   ├── src/
-│   │   ├── app.ts, index.ts         # server entry point: REST + Socket.io + client build on one port [implemented]
 │   │   ├── models/                  # User.ts, StudySession.ts                  [implemented]
 │   │   ├── points/                  # Strategy Pattern (UC4)                    [implemented]
 │   │   │   ├── PointCalculationStrategy.ts   # strategy interface
@@ -85,21 +69,21 @@ BIL481-2026-Project/
 │   │   │   ├── PointService.ts               # context
 │   │   │   ├── TierPolicy.ts                 # lifetime points -> tier (FR-9)
 │   │   │   └── PointResult.ts
-│   │   ├── store/                   # Factory Pattern (UC3): StoreItem, ItemFactory, StoreService   [implemented]
-│   │   ├── library/                 # Observer Pattern (UC1): LibraryRoom, seats, chat              [implemented]
-│   │   ├── timer/                   # State Pattern (UC2): StudyTimer, Idle/Running/PausedState     [implemented]
-│   │   ├── routes/ and sockets/     # REST endpoints and Socket.io handlers (auth, store, library, chat, timer) [implemented]
-│   │   └── db/                      # PostgreSQL schema and repositories                            [implemented]
+│   │   ├── store/                   # Factory Pattern (UC3): StoreItem, ItemFactory, StoreService   [planned]
+│   │   ├── library/                 # Observer Pattern (UC1): LibraryRoom, seats, chat              [planned]
+│   │   ├── timer/                   # State Pattern (UC2): StudyTimer, Idle/Running/PausedState     [planned]
+│   │   ├── routes/ and sockets/     # REST endpoints and Socket.io handlers                         [planned]
+│   │   └── db/                      # PostgreSQL schema and repositories                            [planned]
 │   └── tests/
-│       └── auth/, db/, library/, points/, routes/, store/, timer/, app.test.ts   # Jest tests [implemented]
-├── client/                          # React web application (Vite)              [implemented for the four use cases]
-│   └── src/                         # pages (Login, Library, Store), components (SeatGrid, ChatPanel, StudyTimerPanel, TopBar), auth, chat, library, store; Apartment and Dashboard: Sprint 2
-└── docs/                            # Project documents, one folder per assignment (PA-0 ... PA-3); UML diagrams and wireframes in docs/PA-2-15-11-2026/images/
+│       └── points/points.test.ts    # 18 Jest unit tests for FR-8 and FR-9      [implemented]
+├── client/                          # React web application                     [planned]
+│   └── src/                         # pages (Library, Store, Apartment, Dashboard), components, hooks, services
+└── docs/                            # Project documents, UML diagrams, wireframes (docs/images/)
 ```
 
 The server follows a **layered architecture**: routes and socket handlers (presentation) call services (business logic), and services call repositories (data access) that talk to PostgreSQL. The business classes of the four use cases do not depend on the database or on Socket.io, so they can be unit tested on their own.
 
-*Current status (29/11/2026):* the modules of the four use cases (points and tiers, store, library and chat, study timer), the REST and WebSocket layer, the database, authentication, and the client screens Login, Library, and Store are implemented and tested on `main`. The apartment, dashboard, leaderboard, and weekly report (FR-11 to FR-14) are planned for Sprint 2.
+*Current status:* the points and tier module (Use Case 4) with its models and tests is already implemented in `server/`. The store, library, and timer modules, the REST and WebSocket layer, the database, and the client follow the interfaces defined in this document.
 
 ### 2.2 Key Implementations
 
@@ -107,11 +91,11 @@ The server follows a **layered architecture**: routes and socket handlers (prese
 | :--- | :--- | :--- | :--- | :--- |
 | Points and tiers | Converts a finished session into points and derives the tier from lifetime points. | FR-8, FR-9 | Strategy (UC4) | Implemented, tested |
 | Models | `User` (points, lifetime points, tier) and `StudySession` (active duration, paused count, points earned). | FR-8, FR-9, FR-16 | - | Implemented |
-| Study timer | Controls the lifecycle Idle, Running, Paused. The server keeps the authoritative timer state; the client sends the controls and an automatic pause when the browser tab is hidden. | FR-6, FR-7, FR-15 | State (UC2) | Implemented, tested (FR-15 reconnection: Sprint 2) |
-| Library and presence | Keeps the list of users and seats in the shared library and pushes every change (join, leave, sit, chat, status) to all connected clients. | FR-3, FR-4, FR-5 | Observer (UC1) | Implemented, tested |
-| Store and inventory | Lists items, checks tier and points, deducts the cost, and adds the item to the inventory in one database transaction. | FR-10, FR-9 | Factory (UC3) | Implemented, tested |
-| Session history, apartment layout, dashboard | Store finished sessions, save the apartment layout, produce weekly chart, leaderboard, and habit report with an optional Gemini insight. | FR-16, FR-11, FR-12, FR-13, FR-14 | - | Partly: saving finished sessions (FR-16) implemented; history view, apartment, dashboard, leaderboard, report (FR-11 to FR-14) planned for Sprint 2 |
-| Authentication | Registration, login, logout, salted password hashes, authenticated WebSocket connections. | FR-1, NFR-3 | - | Implemented, tested |
+| Study timer | Controls the lifecycle Idle, Running, Paused. The server keeps the authoritative timer state; the client sends the controls and an automatic pause when the browser tab is hidden. | FR-6, FR-7, FR-15 | State (UC2) | Planned |
+| Library and presence | Keeps the list of users and seats in the shared library and pushes every change (join, leave, sit, chat, status) to all connected clients. | FR-3, FR-4, FR-5 | Observer (UC1) | Planned |
+| Store and inventory | Lists items, checks tier and points, deducts the cost, and adds the item to the inventory in one database transaction. | FR-10, FR-9 | Factory (UC3) | Planned |
+| Session history, apartment layout, dashboard | Store finished sessions, save the apartment layout, produce weekly chart, leaderboard, and habit report with an optional Gemini insight. | FR-16, FR-11, FR-12, FR-13, FR-14 | - | Planned |
+| Authentication | Registration, login, logout, salted password hashes, authenticated WebSocket connections. | FR-1, NFR-3 | - | Planned |
 
 **Core business logic**
 
@@ -124,7 +108,7 @@ The server follows a **layered architecture**: routes and socket handlers (prese
 
 ### 2.3 Component Interfaces
 
-**Class and method signatures.** The points module, the models, and the store module are taken from the implemented code in `server/src/`; the other modules follow the UML diagrams in Section 3.
+**Class and method signatures.** The points module and the models are taken from the implemented code in `server/src/`; the other modules follow the UML diagrams in Section 3.
 
 ```ts
 // ---- Implemented: server/src/points and server/src/models (UC4) ----
@@ -146,35 +130,21 @@ class User {
   addPoints(amount: number): void;      // increases points and lifetimePoints
   deductPoints(cost: number): void;     // decreases points only; throws if not enough points
   getPoints(): number;  getLifetimePoints(): number;  getTier(): number;
-  getInventory(): Inventory;            // the items the user owns (UC3)
 }
 class StudySession {                    // userId, sessionId, activeDurationSec, date, pausedCount, pointsEarned
   getActiveMinutes(): number;           // whole minutes, rounded down
 }
 
-// ---- Implemented: server/src/store and server/src/db (UC3 - Factory) ----
+// ---- Planned: follows the UML diagrams in Section 3 ----
+// UC3 - Factory
 interface StoreItem { getId(): number; getName(): string; getCost(): number; getTier(): number; }
 class ItemFactory   { createItem(type: string, data: ItemData): StoreItem; }
-// implementations: FurnitureItem (getGridSize()), ClothingItem (getSlot())
-class Inventory     { add(item: StoreItem): void; owns(itemId: number): boolean; getItems(): StoreItem[]; }
 class StoreService  {
-  constructor(repository: StoreRepository, factory?: ItemFactory);
-  listItems(): Promise<StoreItem[]>;
-  listInventory(userId: number): Promise<StoreItem[]>;
-  buyItem(userId: number, itemId: number): Promise<PurchaseResult>;  // one database transaction
-  canPurchase(user: User, item: StoreItem): PurchaseCheck;           // owned, then tier, then points
+  listItems(): StoreItem[];
+  buyItem(userId: number, itemId: number): PurchaseResult;
 }
-type PurchaseCheck  = { allowed: true }
-                    | { allowed: false; reason: 'ALREADY_OWNED' | 'TIER_LOCKED' | 'NOT_ENOUGH_POINTS' };
-type PurchaseResult = { success: true; newBalance: number; inventory: StoreItem[] }
-                    | { success: false; reason: 'ALREADY_OWNED' | 'TIER_LOCKED' | 'NOT_ENOUGH_POINTS' | 'ITEM_NOT_FOUND' };
-interface StoreRepository {             // implementation: PgStoreRepository (PostgreSQL)
-  findAllItems(): Promise<ItemRecord[]>;
-  findOwnedItems(userId: number): Promise<ItemRecord[]>;
-  inTransaction<T>(work: (tx: PurchaseTransaction) => Promise<T>): Promise<T>;
-}
+// implementations: FurnitureItem, ClothingItem
 
-// ---- UC2 and UC1: designed as in the UML diagrams of Section 3, implemented in server/src/timer and server/src/library (see the source for the exact signatures) ----
 // UC2 - State
 interface TimerState { start(t: StudyTimer): void; pause(t: StudyTimer): void; resume(t: StudyTimer): void; finish(t: StudyTimer): void; }
 class StudyTimer {
@@ -257,72 +227,58 @@ The dashboard shows the weekly habit report (total hours, sessions, average sess
 ### 3.1 Use Case 1: Interact in Library
 
 **Requirement Mapping:** 
-This use case directly supports **FR-3** (library grid, seat occupancy, and avatar statuses), **FR-4** (taking an empty seat; occupied seats cannot be selected), and **FR-5** (chat functionality and emoji usage) from our Requirements Document. The connection recovery of **FR-15** keeps the seat of a user whose connection drops for a grace period of 30 s.
+This use case directly supports **FR-3** (library grid, seat occupancy, and avatar statuses), **FR-4** (taking an empty seat; occupied seats cannot be selected), and **FR-5** (chat functionality and emoji usage) from our Requirements Document.
   
 **UML Class Diagram:**
 
-<img src="images/uc1_UML.png" alt="Use Case 1 Observer Pattern UML" width="750">
+<img src="images/uc1_UML.png" alt="Use Case 1 Observer Pattern UML" width="250">
 
 **Design Pattern & Justification: Observer Pattern**
   
 We selected the Observer Pattern as the core architectural solution to handle real-time interactions within the virtual library. Based on our requirements, whenever a user performs a specific action (e.g., joins a desk, leaves the room, or sends a chat message), the screens of all other active users in that same room must be updated instantly without requiring manual page refreshes.
 
-In this design, `LibraryRoom` acts as the Concrete Subject. It maintains a dynamic list of connected `UserClient` objects, which act as the Observers. Instead of forcing each client to repeatedly request (poll) the server for new data—which would consume excessive bandwidth and cause lag—the `LibraryRoom` automatically pushes the updated `roomState` to all attached observers via the `notifyObservers()` method exactly when a change occurs. `LibraryRoom` provides the subject operations (`attach()`, `detach()`, `notifyObservers()`) itself; a separate subject interface is not used because there is only one kind of room. The Socket.io handlers create one `UserClient` per connection. `reconnectionHandlers` reports every socket that opens or closes to `ReconnectionManager`, and `libraryHandlers` asks it whether a user still has an open connection (`isConnected(userId)`). This creates a highly scalable, decoupled architecture that perfectly complements a WebSocket-based backend infrastructure for real-time gamified study environments.
+In this design, `LibraryRoom` acts as the Concrete Subject. It maintains a dynamic list of connected `UserClient` objects, which act as the Observers. Instead of forcing each client to repeatedly request (poll) the server for new data—which would consume excessive bandwidth and cause lag—the `LibraryRoom` automatically pushes the updated `roomState` to all attached observers via the `notifyObservers()` method exactly when a change occurs. This creates a highly scalable, decoupled architecture that perfectly complements a WebSocket-based backend infrastructure for real-time gamified study environments.
 
 **Interaction Flow (data flow and state changes):**
-1. The user opens the library. The client sends `library:join` over the authenticated Socket.io connection. `LibraryRoom.joinRoom(user, client)` adds the user to `activeUsers` and attaches the client as an observer.
+1. The user opens the library. The client sends `library:join` over the authenticated Socket.io connection. `LibraryRoom.joinRoom(user)` adds the user to `activeUsers` and attaches the client as an observer.
 2. `LibraryRoom` calls `notifyObservers()`, and the server pushes `room:state` (users, seats, statuses) to every connected client. Each `UserClient.update(roomState)` re-renders the grid (FR-3).
-3. **Taking a seat (FR-4):** the client sends `seat:take` with `{ seatId }`, and the server calls `LibraryRoom.takeSeat(userId, seatId)`.
+3. **Taking a seat (FR-4):** the client sends `seat:take` with `{ seatId }`.
    - **Seat empty:** the seat is marked occupied by the user, the avatar is shown on the seat with the status AVAILABLE, and the new `room:state` is pushed to all observers.
-   - **Seat occupied:** the request is rejected with `SEAT_OCCUPIED` and the room state does not change.
-4. **Chat (FR-5):** the client sends `chat:message` (text) or `chat:emoji`. The server checks the message and passes a valid one to `LibraryRoom.receiveMessage(userId, kind, content)`.
-   - **Text of at most 140 characters, or an emoji:** `LibraryRoom` pushes `chat:new` to all observers (`receiveChat(bubble)`), and each client shows a chat bubble above the sender's avatar.
-   - **Text longer than 140 characters:** the server rejects the message and nothing is broadcast.
-5. The user leaves the library. The client sends `library:leave`; `LibraryRoom.leaveRoom(userId)` removes the user and detaches the observer. The user's seat becomes empty at once, and the updated `room:state` is pushed to the remaining clients.
-6. **Connection drops (FR-15):** when a socket closes (for example the tab is closed or the network is lost), `reconnectionHandlers` calls `ReconnectionManager.socketDisconnected(userId)`; if it was the last open socket, the grace period starts. Then `libraryHandlers` checks `isConnected(userId)`.
-   - **Another tab of the user is still open** (`isConnected` is `true`): the server calls `leaveRoom(userId)` as in step 5.
-   - **It was the last open socket** (`isConnected` is `false`): the server calls `LibraryRoom.detach(userId)`. The seat and the status are kept, no `room:state` is sent to the others, and a grace period of 30 s (`GRACE_PERIOD_MS`) starts.
-   - **The user reconnects within 30 s:** `socketConnected(userId)` returns `true` and cancels the grace period. The server sends `timer:state` (Use Case 2); the client sends `library:join`, and `joinRoom(user, client)` finds the user still in the room on the same seat, attaches the new client, and pushes `room:state`.
-   - **30 s pass without a reconnect:** the grace-expired handlers run. The timer handler finishes and saves a running or paused session at the moment of the disconnect (Use Case 2, step 7), and the handler in `app.ts` calls `leaveRoom(userId)`, which empties the seat and pushes `room:state` to the remaining clients.
+   - **Seat occupied:** the request is rejected and the room state does not change.
+4. **Chat (FR-5):** the client sends `chat:message` (text) or `chat:emoji`. `LibraryRoom.receiveMessage(m)` handles it.
+   - **Text of at most 140 characters, or an emoji:** the server pushes `chat:new` to all observers, and each client shows a chat bubble above the sender's avatar.
+   - **Text longer than 140 characters:** the message is rejected and nothing is broadcast.
+5. The user leaves the library. The client sends `library:leave`; `LibraryRoom.leaveRoom(user)` removes the user and detaches the observer. The user's seat becomes empty, and the updated `room:state` is pushed to the remaining clients.
 
-**State changes:** a seat changes between *empty* and *occupied*; the room's user list changes on join and leave. The status of a seated avatar follows the study timer (Use Case 2): AVAILABLE while the timer is idle, STUDYING while it is running, and IDLE (PAUSED) while it is paused. Every change is followed by one `room:state` push, so all clients show the same room without polling. During the 30 s grace period after a connection drop, the seat stays occupied and the status does not change.
-
-**UML Sequence Diagram:**
-
-<img src="images/uc1_sequence.png" alt="Use Case 1 sequence diagram" width="650">
+**State changes:** a seat changes between *empty* and *occupied*; the room's user list changes on join and leave. The status of a seated avatar follows the study timer (Use Case 2): AVAILABLE while the timer is idle, STUDYING while it is running, and IDLE (PAUSED) while it is paused. Every change is followed by one `room:state` push, so all clients show the same room without polling.
 
 ### 3.2 Use Case 2: Manage Study Timer
 
 **Requirement Mapping:** 
-This use case directly supports **FR-6** (Timer state controls: start, pause, resume, finish, and active time calculation) and **FR-7** (Automatic pause when tab is hidden and paused count tracking) from our Requirements Document. For **FR-15**, the timer state is kept during the 30 s grace period after a connection drop, and a session is finished automatically when the user does not come back.
+This use case directly supports **FR-6** (Timer state controls: start, pause, resume, finish, and active time calculation) and **FR-7** (Automatic pause when tab is hidden and paused count tracking) from our Requirements Document.
 
 **UML Class Diagram:**
 
-<img src="images/uc2_UML.png" alt="Use Case 2 State Pattern UML" width="900">
+<img src="images/uc2_UML.png" alt="Use Case 2 State Pattern UML" width="420">
 
 **Design Pattern & Justification: State Pattern**
 We selected the **State Pattern** to manage the complex lifecycle and transition logic of the study timer. Initially, we considered applying the Strategy Pattern for this component. However, through architectural trade-off analysis, we concluded that while the Strategy Pattern is ideal for interchanging algorithms, our timer is fundamentally governed by strict behavioral boundaries and statuses (States: *Idle*, *Running*, *Paused*). For instance, an already running timer cannot be started again, and a paused timer cannot be paused twice.
 
-By implementing the State Pattern, we avoid fragile and monolithic if-else condition blocks. Instead, we encapsulate state-specific behaviors into individual classes (`IdleState`, `RunningState`, `PausedState`) that all implement the `TimerState` interface. The `StudyTimer` acts as the **Context**, delegating behavior to its `currentState` object. This architecture strictly enforces legal state transitions and demonstrates a precise application of structural design beyond basic algorithmic swaps. Crucially, when the timer is finished (`finishTimer(atMs?)`), it returns the finished `StudySession` with its active duration (`getActiveDuration()`), and the Socket.io handler (`finishAndSave()`) invokes `PointService.awardPoints(user, session)` for every finished session and saves it; the 15-minute threshold of **FR-8** is checked inside the point strategy (Use Case 4), so shorter sessions are saved with 0 points.
+By implementing the State Pattern, we avoid fragile and monolithic if-else condition blocks. Instead, we encapsulate state-specific behaviors into individual classes (`IdleState`, `RunningState`, `PausedState`) that all implement the `TimerState` interface. The `StudyTimer` acts as the **Context**, delegating behavior to its `currentState` object. This architecture strictly enforces legal state transitions and demonstrates a precise application of structural design beyond basic algorithmic swaps. Crucially, when the timer transitions to a finished state (e.g., via a `finishTimer()` method), the session data is logged, active duration is computed (`getActiveDuration()`), and `PointService.awardPoints(user, session)` is invoked for every finished session; the 15-minute threshold of **FR-8** is checked inside the point strategy (Use Case 4), so shorter sessions are saved with 0 points.
 
 **Timer Flow (data flow and state changes):**
 1. The seated user presses *Start*. The client sends `timer:start`; the server calls `StudyTimer.startTimer()` and the state changes from `IdleState` to `RunningState`. The avatar status changes from AVAILABLE to STUDYING.
 2. **Manual pause (FR-6):** the client sends `timer:pause`; the state changes to `PausedState`. `timer:resume` changes it back to `RunningState`.
-3. **Automatic pause (FR-7):** when the browser tab is hidden or minimized, the client sends `timer:autoPause`, and the server calls `StudyTimer.autoPauseTimer()`. The state changes to `PausedState`, `pausedCount` increases by 1, and the avatar status shown to other users changes to IDLE (PAUSED). When the tab becomes visible again, the client sends `timer:resume` and the timer continues without a user action. Only automatic pauses resume on their own; a timer that the user paused manually stays paused until the user presses *Resume*.
-4. After every change the server sends `timer:state` (current state and elapsed time) to the client, and the avatar status is updated with `LibraryRoom.setStatus()`. When the connection drops, the timer state is kept for 30 s; the same event is sent after a reconnect, so the timer is restored (FR-15).
-5. **Finish:** the user can finish from the running or the paused state. The client sends `timer:finish`, and the server runs `finishAndSave(userId)`: it calls `StudyTimer.finishTimer()`, which computes the active duration with `getActiveDuration()` (elapsed time minus paused time) and returns the session, calls `PointService.awardPoints(user, session)` (Use Case 4), and saves the session with its earned points (`SessionRepository.saveFinishedSession()`). The result is returned with `session:result`.
-6. After the session is finished, the server releases the user's seat (`LibraryRoom.releaseSeat()`) and pushes the updated `room:state` to all clients (Use Case 1).
-7. **Grace period expired (FR-15):** when the user does not reconnect within 30 s (Use Case 1, step 6), the server runs `finishAndSave(userId, disconnectedAtMs)`. `finishTimer(disconnectedAtMs)` ends the session at the moment of the disconnect, so the time while disconnected is not counted (NFR-2, risk R4); points are awarded, the session is saved, and the seat is released as in steps 5 and 6. If the timer is idle, nothing is saved.
+3. **Automatic pause (FR-7):** when the browser tab is hidden or minimized, the client sends `timer:autoPause`. The state changes to `PausedState`, `pausedCount` increases by 1, and the avatar status shown to other users changes to IDLE (PAUSED). When the tab becomes visible again, the client sends `timer:resume` and the timer continues without a user action. Only automatic pauses resume on their own; a timer that the user paused manually stays paused until the user presses *Resume*.
+4. After every change the server sends `timer:state` (current state and elapsed time) to the client. The same event is sent after a reconnect, so the timer is restored (FR-15).
+5. **Finish:** the user can finish from the running or the paused state. The client sends `timer:finish`. The server calls `StudyTimer.finishTimer()`, computes the active duration with `getActiveDuration()` (elapsed time minus paused time), calls `PointService.awardPoints(user, session)` (Use Case 4), and saves the session with its earned points. The result is returned with `session:result`.
+6. After the session is finished, the server releases the user's seat and pushes the updated `room:state` to all clients (Use Case 1).
 
 The server keeps the authoritative timer state; the client only sends control events and never a duration (NFR-2, risk R4). Calls that are not legal in the current state (for example `start` while running, or `pause` while paused) are handled by the state object and do not change the timer.
 
-**UML Sequence Diagram:**
-
-<img src="images/uc2_sequence.png" alt="Use Case 2 sequence diagram" width="700">
-
 **Timer State Diagram:**
 
-<img src="images/uc2_state.png" alt="Use Case 2 timer state diagram" width="800">
+<img src="images/uc2_state.png" alt="Use Case 2 timer state diagram" width="350">
 
 
 ### 3.3 Use Case 3: Buy Items in Virtual Store
@@ -332,7 +288,7 @@ This use case directly supports **FR-10** (browse the store and buy an item whos
 
 **UML Class Diagram:**
 
-<img src="images/uc3_UML.png" alt="Use Case 3 Factory Pattern UML" width="900">
+<img src="images/uc3_UML.png" alt="Use Case 3 Factory Pattern UML" width="600">
 
 **Design Pattern & Justification: Factory Pattern**
 The virtual store sells two kinds of products, furniture and clothing. They share a name, a cost, and a tier, but they differ in their own data: furniture has a size on the apartment grid, and clothing has an avatar slot. If the store code created these objects directly with `new FurnitureItem(...)` and `new ClothingItem(...)`, every new product type would force changes in the purchase logic.
@@ -342,14 +298,14 @@ We therefore selected the **Factory Pattern**. All products implement the common
 **Purchase Flow (data flow and state changes):**
 1. The user opens the store. `StoreService.listItems()` loads item records, and `ItemFactory` turns each record into a `StoreItem` (name, cost, tier).
 2. The user selects an item and presses *Buy*. The client sends `POST /api/store/buy` with `{ itemId }`. The user is identified by the authenticated session.
-3. `StoreService.buyItem(userId, itemId)` loads the user with the owned items and the item (an unknown item id is rejected), then checks three conditions in `canPurchase()`:
-   - the item is not already owned (`Inventory.owns()`),
+3. `StoreService.buyItem(userId, itemId)` checks three conditions in `canPurchase()`:
+   - the item exists and is not already owned (`Inventory.owns()`),
    - the item tier is not higher than the user's tier (`User.getTier()`, based on lifetime points, FR-9),
    - the user has enough points (`points >= cost`).
 4. **Success:** `User.deductPoints(cost)` lowers the balance, `Inventory.add(item)` stores the item, and the server returns the new balance and inventory.
-5. **Failure:** the server returns the reason (already owned, tier locked, not enough points, or unknown item). Points and inventory do not change.
+5. **Failure:** the server returns an error message (tier locked or not enough points). Points and inventory do not change.
 
-The purchase runs as a single database transaction, so the point deduction and the inventory update happen together or not at all. The user's row is locked during the transaction, so two purchases of the same user run one after the other and cannot buy an item twice or make the balance negative (NFR-3). The user's lifetime points do not change when buying, so the tier never drops after a purchase.
+The purchase runs as a single database transaction, so the point deduction and the inventory update happen together or not at all. The user's lifetime points do not change when buying, so the tier never drops after a purchase.
 
 **Example (from FR-10 verification):** A user with 500 points buys a 300-point Tier-2 desk and has 200 points left. With 100 points, the same purchase is rejected and nothing changes.
 
@@ -434,12 +390,12 @@ To build StudyLoft efficiently and ensure it meets our performance and real-time
     *   *PostgreSQL:* Offers robust relational integrity, structured schemas for user profiles, secure authentication data, item inventories, and transaction safety for point deductions and store purchases.
     *   *MongoDB:* Provides high flexibility for unstructured documents, making it easy to store dynamic JSON objects like apartment floor layouts (`placedItems[]`).
     *   *Decision:* We selected **PostgreSQL** because maintaining strict consistency for user points, tiered item ownership, and secure session history is critical. PostgreSQL also supports JSONB columns, allowing us to store flexible floor layout coordinates without sacrificing relational data integrity.
-    *   *Code snippets:* [`docs/PA-2-15-11-2026/comparisons/database/postgres-purchase.sql`](comparisons/database/postgres-purchase.sql), [`docs/PA-2-15-11-2026/comparisons/database/mongodb-purchase.js`](comparisons/database/mongodb-purchase.js)
+    *   *Code snippets:* [`docs/comparisons/database/postgres-purchase.sql`](comparisons/database/postgres-purchase.sql), [`docs/comparisons/database/mongodb-purchase.js`](comparisons/database/mongodb-purchase.js)
 *   **Comparison 2: Real-Time Synchronization Protocol — WebSockets (Socket.io) vs. HTTP Short/Long Polling / Server-Sent Events (SSE)**
     *   *HTTP Polling / SSE:* Polling repeatedly opens HTTP connections, causing high server overhead and latency, whereas SSE is strictly unidirectional (server-to-client), which is insufficient for a multiplayer environment where clients must send avatar movements and chat messages.
     *   *WebSockets (Socket.io):* Establishes a persistent, low-latency, bidirectional communication channel. Socket.io specifically adds built-in automatic reconnection logic, fallback mechanisms, and room management.
     *   *Decision:* We selected **WebSockets via Socket.io** to satisfy Requirement NFR-1 (real-time synchronization under 200ms) and to seamlessly handle avatar presence broadcasting, text/emoji chat bubbles, and automatic connection recovery.
-    *   *Code snippets:* [`docs/PA-2-15-11-2026/comparisons/realtime/socketio-example.js`](comparisons/realtime/socketio-example.js), [`docs/PA-2-15-11-2026/comparisons/realtime/polling-example.js`](comparisons/realtime/polling-example.js)
+    *   *Code snippets:* [`docs/comparisons/realtime/socketio-example.js`](comparisons/realtime/socketio-example.js), [`docs/comparisons/realtime/polling-example.js`](comparisons/realtime/polling-example.js)
 
 ### 4.2. Decision Justifications
 *   **Frontend Framework (React.js):** Chosen for its component-based architecture, rich ecosystem, and high rendering efficiency, which is essential for managing interactive dashboards, the apartment grid decorator, and real-time UI updates.

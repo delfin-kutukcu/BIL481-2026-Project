@@ -1,4 +1,4 @@
-// Runs acceptance test AT-3 (docs/PA-3-29-11-2026/Acceptance-Tests-and-Criteria.md, Section 4.3) against a running
+// Runs acceptance test AT-3 (docs/Acceptance-Tests-and-Criteria.md, Section 4.3) against a running
 // StudyLoft server and records the evidence (screenshots, curl output, SQL output) in ./evidence.
 //
 // Usage (from this folder, with the server running and the database seeded):
